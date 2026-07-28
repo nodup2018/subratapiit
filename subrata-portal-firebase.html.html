@@ -1,0 +1,4144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subrata Pramanik – Academic Portal</title>
+
+    <!-- ===== FIREBASE SDK ===== -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js">
+    </script>
+
+    <!-- ===== THREE.JS ===== -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <style>
+        /* ===== ROOT VARIABLES (unchanged) ===== */
+        :root {
+            --bg-color: #f4f7f6;
+            --primary-color: #0d2c54;
+            --secondary-color: #1a508b;
+            --accent-color: #c70039;
+            --text-dark: #333;
+            --card-bg: #ffffff;
+            --success: #2e7d32;
+            --warning: #b76e00;
+            --info: #0d6efd;
+            --nav-bg: #0d2c54;
+            --nav-text: #fff;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.08);
+            --input-bg: #fafbfc;
+            --input-border: #d1d5db;
+            --tag-pending-bg: #fef3c7;
+            --tag-pending-text: #92400e;
+            --tag-approved-bg: #d1fae5;
+            --tag-approved-text: #065f46;
+            --tag-rejected-bg: #fee2e2;
+            --tag-rejected-text: #991b1b;
+            --tag-unread-bg: #dbeafe;
+            --tag-unread-text: #1e40af;
+            --tag-read-bg: #e2e8f0;
+            --tag-read-text: #475569;
+            --item-bg: #f8fafc;
+            --item-hover: #f1f5f9;
+            --footer-bg: #0d2c54;
+            --footer-text: #fff;
+            --toast-bg: #1e293b;
+            --toast-text: #fff;
+            --admin-bar-bg: #2e7d32;
+            --admin-bar-text: #fff;
+            --header-overlay: linear-gradient(90deg, rgba(13, 44, 84, 0.85) 30%, rgba(26, 80, 139, 0.5) 100%);
+            --profile-text-color: #cbd5e1;
+            --molecule-bg: transparent;
+            --clock-color: #fff;
+            --clock-bg: rgba(0, 0, 0, 0.3);
+            --scrollbar-track: #f1f1f1;
+            --scrollbar-thumb: #888;
+            --scrollbar-thumb-hover: #555;
+            --footer-clock-color: #cbd5e1;
+            --footer-border: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --primary-color: #1a3a6b;
+            --secondary-color: #2a6bb0;
+            --accent-color: #e04a5a;
+            --text-dark: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --nav-bg: #0a1a2e;
+            --nav-text: #e0e0e0;
+            --border-color: #333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.4);
+            --input-bg: #2a2a2a;
+            --input-border: #444;
+            --tag-pending-bg: #3d2e1a;
+            --tag-pending-text: #f0c27a;
+            --tag-approved-bg: #1a3d2a;
+            --tag-approved-text: #7ad0a0;
+            --tag-rejected-bg: #3d1a1a;
+            --tag-rejected-text: #e07a7a;
+            --tag-unread-bg: #1a2a4d;
+            --tag-unread-text: #7ab0e0;
+            --tag-read-bg: #2a2a2a;
+            --tag-read-text: #a0a0a0;
+            --item-bg: #252525;
+            --item-hover: #2d2d2d;
+            --footer-bg: #0a1a2e;
+            --footer-text: #e0e0e0;
+            --toast-bg: #333;
+            --toast-text: #e0e0e0;
+            --admin-bar-bg: #1a4a2a;
+            --admin-bar-text: #e0e0e0;
+            --header-overlay: linear-gradient(90deg, rgba(10, 26, 46, 0.9) 30%, rgba(26, 50, 80, 0.6) 100%);
+            --profile-text-color: #a0b0c0;
+            --molecule-bg: transparent;
+            --clock-color: #e0e0e0;
+            --clock-bg: rgba(0, 0, 0, 0.5);
+            --scrollbar-track: #222;
+            --scrollbar-thumb: #555;
+            --scrollbar-thumb-hover: #777;
+            --footer-clock-color: #a0b0c0;
+            --footer-border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* ===== NAVIGATION (unchanged) ===== */
+        nav {
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+        .iit-logo {
+            width: 45px;
+            height: 45px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: white;
+            padding: 2px;
+            cursor: pointer;
+        }
+        .logo-text {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: var(--nav-text);
+        }
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+            background: none;
+            border: none;
+            padding: 6px;
+            z-index: 1001;
+        }
+        .menu-toggle span {
+            display: block;
+            width: 28px;
+            height: 3px;
+            background: var(--nav-text);
+            border-radius: 3px;
+            transition: 0.3s;
+        }
+        .menu-toggle.open span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .menu-toggle.open span:nth-child(2) {
+            opacity: 0;
+        }
+        .menu-toggle.open span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+        nav ul li {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        nav ul li a {
+            color: var(--nav-text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        nav ul li a:hover,
+        nav ul li a.active-nav {
+            color: #00a8cc;
+            background: rgba(0, 168, 204, 0.15);
+        }
+        .login-btn {
+            background-color: transparent;
+            color: var(--nav-text);
+            border: 2px solid #00a8cc;
+            padding: 5px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+        .login-btn:hover {
+            background-color: #00a8cc;
+            color: var(--primary-color);
+        }
+        .badge-count {
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            padding: 0 6px;
+            font-size: 10px;
+            font-weight: bold;
+            min-width: 18px;
+            text-align: center;
+            line-height: 18px;
+        }
+
+        .admin-bar {
+            background-color: var(--admin-bar-bg);
+            color: var(--admin-bar-text);
+            text-align: center;
+            padding: 8px;
+            font-weight: bold;
+            display: none;
+            position: sticky;
+            top: 60px;
+            z-index: 999;
+            font-size: 14px;
+        }
+
+        /* ===== HEADER (unchanged) ===== */
+        header {
+            position: relative;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            color: white;
+            overflow: hidden;
+        }
+        .bg-slider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        .bg-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+        .bg-slide.active {
+            opacity: 1;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--header-overlay);
+            z-index: 2;
+        }
+        .profile-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            z-index: 3;
+            flex: 1;
+            min-width: 0;
+        }
+        .profile-img {
+            width: 130px;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 4px solid white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+        .profile-text {
+            flex: 1;
+            min-width: 150px;
+        }
+        .profile-text h1 {
+            margin: 0 0 5px 0;
+            font-size: 28px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+            color: #fff;
+        }
+        .profile-text p {
+            margin: 4px 0;
+            font-size: 15px;
+            color: var(--profile-text-color);
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+        }
+        #molecule-container {
+            position: relative;
+            z-index: 3;
+            width: 220px;
+            height: 220px;
+            min-width: 160px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--molecule-bg);
+            backdrop-filter: blur(2px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+            margin-left: -10px;
+        }
+        #molecule-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* ===== MAIN LAYOUT (unchanged) ===== */
+        .container {
+            max-width: 1300px;
+            margin: 25px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 820px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            header {
+                padding: 0 20px;
+                height: auto;
+                min-height: 240px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .profile-container {
+                flex-wrap: wrap;
+                justify-content: center;
+                text-align: center;
+                gap: 15px;
+            }
+            #molecule-container {
+                width: 180px;
+                height: 180px;
+                margin: 0 auto;
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            nav ul {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: var(--nav-bg);
+                padding: 10px 0;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            nav ul.open {
+                display: flex;
+            }
+            nav ul li {
+                width: 100%;
+                justify-content: center;
+            }
+            nav ul li a {
+                padding: 8px 12px;
+                width: 100%;
+                text-align: center;
+            }
+            .login-btn {
+                margin: 4px 0;
+            }
+        }
+        @media (max-width: 500px) {
+            #molecule-container {
+                width: 150px;
+                height: 150px;
+            }
+            .profile-img {
+                width: 100px;
+                height: 130px;
+            }
+            .profile-text h1 {
+                font-size: 22px;
+            }
+        }
+
+        .dynamic-section {
+            display: none;
+        }
+        .dynamic-section.active-section {
+            display: block;
+        }
+
+        /* ===== CARDS (unchanged) ===== */
+        .card {
+            background-color: var(--card-bg);
+            padding: 25px 28px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+            position: relative;
+            transition: box-shadow 0.2s, background-color 0.3s, color 0.3s;
+        }
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+        .card h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card h2 small {
+            font-size: 13px;
+            font-weight: normal;
+            color: #64748b;
+        }
+
+        /* ===== FORM ELEMENTS (unchanged) ===== */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: var(--primary-color);
+        }
+        .form-group label .required {
+            color: var(--accent-color);
+            margin-left: 2px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border 0.2s, box-shadow 0.2s;
+            background: var(--input-bg);
+            color: var(--text-dark);
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(26, 80, 139, 0.15);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-group .error-message {
+            font-size: 12px;
+            color: var(--accent-color);
+            margin-top: 4px;
+            display: none;
+        }
+        .form-group.error input,
+        .form-group.error textarea {
+            border-color: var(--accent-color);
+        }
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        /* ===== BUTTONS (unchanged) ===== */
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: center;
+        }
+        .btn-primary {
+            background: var(--secondary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0d3b6e;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(26, 80, 139, 0.3);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover {
+            background: #1b5e20;
+            transform: translateY(-1px);
+        }
+        .btn-danger {
+            background: var(--accent-color);
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #a0002c;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary-color);
+            color: var(--secondary-color);
+        }
+        .btn-outline:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        .btn-sm {
+            padding: 5px 14px;
+            font-size: 12px;
+        }
+        .btn-warning {
+            background: #d97706;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #b45309;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin-spinner 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin-spinner {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== REVIEW / MESSAGE ITEMS (unchanged) ===== */
+        .review-item,
+        .message-item,
+        .help-item,
+        .request-item {
+            background: var(--item-bg);
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            border-left: 4px solid var(--secondary-color);
+            transition: background 0.2s;
+        }
+        .review-item:hover,
+        .message-item:hover,
+        .help-item:hover,
+        .request-item:hover {
+            background: var(--item-hover);
+        }
+        .review-item .review-header,
+        .message-item .msg-header,
+        .help-item .help-header,
+        .request-item .req-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .review-item .reviewer-name,
+        .message-item .sender-name,
+        .help-item .poster-name,
+        .request-item .req-name {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+        .review-item .review-text,
+        .message-item .msg-text,
+        .help-item .help-text,
+        .request-item .req-text {
+            margin: 8px 0 4px 0;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+        .review-item .review-date,
+        .message-item .msg-date,
+        .help-item .help-date,
+        .request-item .req-date {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .review-item .review-actions,
+        .message-item .msg-actions,
+        .help-item .help-actions,
+        .request-item .req-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .tag-pending {
+            background: var(--tag-pending-bg);
+            color: var(--tag-pending-text);
+        }
+        .tag-approved {
+            background: var(--tag-approved-bg);
+            color: var(--tag-approved-text);
+        }
+        .tag-rejected {
+            background: var(--tag-rejected-bg);
+            color: var(--tag-rejected-text);
+        }
+        .tag-unread {
+            background: var(--tag-unread-bg);
+            color: var(--tag-unread-text);
+        }
+        .tag-read {
+            background: var(--tag-read-bg);
+            color: var(--tag-read-text);
+        }
+        .tag-public {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .tag-private {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 10px;
+            color: #94a3b8;
+            font-size: 15px;
+        }
+        .empty-state .icon {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* ===== ADMIN PANEL (unchanged) ===== */
+        .admin-panel-toggle {
+            display: none;
+            margin-top: 18px;
+        }
+        .admin-panel-toggle.active-toggle {
+            display: block;
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+        .admin-tabs button {
+            padding: 8px 18px;
+            border: none;
+            background: var(--item-bg);
+            border-radius: 6px 6px 0 0;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-dark);
+        }
+        .admin-tabs button.active-tab {
+            background: var(--primary-color);
+            color: white;
+        }
+        .admin-tabs button:hover:not(.active-tab) {
+            background: var(--border-color);
+        }
+
+        .admin-tab-content {
+            display: none;
+        }
+        .admin-tab-content.active-tab-content {
+            display: block;
+        }
+
+        /* ===== FOLLOW / SOCIAL (unchanged) ===== */
+        .follow-section {
+            margin-top: 25px;
+            border-top: 2px dashed var(--border-color);
+            padding-top: 18px;
+        }
+        .follow-section h3 {
+            color: var(--secondary-color);
+            margin-top: 0;
+            font-size: 18px;
+        }
+        .social-links-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .social-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--item-bg);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        .social-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .social-item a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .social-logo {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+
+        /* ===== M.Sc Project (unchanged) ===== */
+        .msc-project {
+            width: 90%;
+            max-width: 1000px;
+            margin: 40px auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        .msc-project h2 {
+            color: var(--primary-color);
+            font-size: 34px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .project-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 25px;
+        }
+        .supervisor-img {
+            width: 130px;
+            height: 165px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .project-details {
+            flex: 1;
+        }
+        .project-details p {
+            font-size: 19px;
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+        .project-details strong {
+            color: var(--text-dark);
+        }
+
+        /* ===== GALLERY — images permanently fixed, not editable ===== */
+        .gallery-container {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            background: #222;
+        }
+        .gallery-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        .gallery-slide {
+            min-width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 100%;
+            transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: default;
+        }
+        .gallery-slide.active-g {
+            left: 0;
+        }
+        .gallery-slide.exit-g {
+            left: -100%;
+        }
+        .gallery-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+        .gallery-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(13, 44, 84, 0.8);
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 20px;
+            border-radius: 50%;
+            z-index: 10;
+            transition: all 0.3s;
+        }
+        .gallery-btn:hover {
+            background: var(--accent-color);
+            transform: translateY(-50%) scale(1.05);
+        }
+        .gallery-btn.prev {
+            left: 12px;
+        }
+        .gallery-btn.next {
+            right: 12px;
+        }
+        .gallery-dots {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 10;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .dot.active-dot {
+            background: var(--accent-color);
+            transform: scale(1.3);
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+
+        .image-upload-input {
+            display: none;
+        }
+
+        /* ===== CV BUTTON (unchanged) ===== */
+        .cv-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .cv-btn:hover {
+            background-color: #a0002c;
+            transform: translateY(-2px);
+        }
+
+        /* ===== CONTACT (unchanged) ===== */
+        .contact-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .contact-list li {
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        /* ===== EDITABLE (unchanged) ===== */
+        .editable-active {
+            outline: 2px dashed #2e7d32;
+            padding: 4px 6px;
+            border-radius: 4px;
+            background-color: rgba(46, 125, 50, 0.08);
+        }
+        .social-edit-box,
+        .cv-edit-box {
+            display: none;
+            background: var(--tag-pending-bg);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+        .social-edit-box input,
+        .cv-edit-box input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            margin-top: 4px;
+            background: var(--input-bg);
+            color: var(--text-dark);
+        }
+
+        /* ===== STUDY HELP (PDF Manager) – unchanged ===== */
+        .subject-card {
+            background: var(--item-bg);
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            border-left: 4px solid var(--primary-color);
+        }
+        .subject-card .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .subject-card .subject-title {
+            font-weight: 700;
+            font-size: 17px;
+            color: var(--primary-color);
+        }
+        .subject-card .chapter-list {
+            margin-top: 12px;
+            padding-left: 18px;
+            border-left: 2px dashed var(--border-color);
+        }
+
+        .chapter-item {
+            background: var(--card-bg);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            transition: filter 0.4s ease, opacity 0.4s ease;
+        }
+        .chapter-item .chapter-info {
+            flex: 1;
+            min-width: 150px;
+        }
+        .chapter-item .chapter-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+        .chapter-item .chapter-desc {
+            font-size: 13px;
+            color: #64748b;
+        }
+        .chapter-item .drive-link-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .chapter-item .drive-link-btn:hover {
+            background: #0d3b6e;
+        }
+        .chapter-item .access-tag {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            margin-left: 6px;
+        }
+        .chapter-item .access-tag.private-tag {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .chapter-item .access-tag.public-tag {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .chapter-item .visibility-tag {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            margin-left: 4px;
+        }
+        .chapter-item .visibility-tag.onlyme {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .chapter-item .visibility-tag.everyone {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .chapter-item.locked {
+            filter: grayscale(1);
+            transition: filter 0.4s ease;
+        }
+        .chapter-item.locked .chapter-name,
+        .chapter-item.locked .chapter-desc {
+            opacity: 0.7;
+        }
+        .chapter-item.locked .drive-link-btn,
+        .chapter-item.locked .access-btn {
+            pointer-events: auto;
+        }
+
+        .chapter-item .access-btn {
+            background: var(--warning);
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+            display: inline-block;
+        }
+        .chapter-item .access-btn:hover {
+            background: #b45309;
+        }
+
+        /* ===== ACCESS MODAL (unchanged) ===== */
+        .access-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .access-modal-overlay.active {
+            display: flex;
+        }
+        .access-modal {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 36px 30px;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .access-modal .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-dark);
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .access-modal .close-btn:hover {
+            opacity: 1;
+        }
+        .access-modal h3 {
+            margin: 0 0 6px 0;
+            color: var(--primary-color);
+            font-size: 22px;
+        }
+        .access-modal p {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 18px;
+        }
+        .access-modal .form-group {
+            margin-bottom: 14px;
+        }
+        .access-modal .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .access-modal .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-dark);
+        }
+        .access-modal .form-group input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(26, 80, 139, 0.12);
+        }
+        .access-modal .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 8px;
+            padding: 8px 0;
+        }
+        .access-modal .checkbox-group input[type="checkbox"] {
+            margin-top: 2px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .access-modal .checkbox-group label {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+        .access-modal .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        .access-modal .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .access-modal .request-status {
+            margin-top: 12px;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+        }
+        .access-modal .request-status.success {
+            display: block;
+            color: var(--success);
+        }
+        .access-modal .request-status.error {
+            display: block;
+            color: var(--accent-color);
+        }
+
+        /* ===== FORM STATUS (unchanged) ===== */
+        .form-status {
+            padding: 14px 18px;
+            border-radius: 6px;
+            margin-top: 16px;
+            display: none;
+            font-weight: 500;
+        }
+        .form-status.success {
+            display: block;
+            background: var(--tag-approved-bg);
+            color: var(--tag-approved-text);
+            border-left: 4px solid var(--success);
+        }
+        .form-status.error {
+            display: block;
+            background: var(--tag-rejected-bg);
+            color: var(--tag-rejected-text);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        /* ===== TOAST (unchanged) ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--toast-bg);
+            color: var(--toast-text);
+            padding: 14px 24px;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+            font-weight: 500;
+            font-size: 14px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            max-width: 400px;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.success {
+            border-left: 5px solid var(--success);
+        }
+        .toast.error {
+            border-left: 5px solid var(--accent-color);
+        }
+        .toast.info {
+            border-left: 5px solid var(--info);
+        }
+
+        /* ===== FOOTER (unchanged) ===== */
+        footer {
+            background-color: var(--footer-bg);
+            color: var(--footer-text);
+            padding: 20px 30px;
+            margin-top: 30px;
+            font-size: 13px;
+            border-top: 1px solid var(--footer-border);
+        }
+        .footer-content {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        .footer-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .footer-clock {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 18px;
+            border-radius: 10px;
+            border: 1px solid var(--footer-border);
+            min-width: 130px;
+        }
+        .footer-clock .time {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            font-variant-numeric: tabular-nums;
+            color: var(--footer-text);
+        }
+        .footer-clock .date {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 1px;
+            color: var(--footer-clock-color);
+        }
+        .footer-theme-toggle {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--footer-border);
+            border-radius: 30px;
+            padding: 6px 16px;
+            cursor: pointer;
+            font-size: 15px;
+            color: var(--footer-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .footer-theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.02);
+        }
+        .footer-theme-toggle .icon {
+            font-size: 18px;
+        }
+        .footer-copy {
+            font-size: 12px;
+            opacity: 0.7;
+            color: var(--footer-clock-color);
+        }
+        @media (max-width: 600px) {
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 12px;
+            }
+            .footer-left {
+                justify-content: center;
+            }
+            .footer-clock .time {
+                font-size: 16px;
+            }
+        }
+
+        /* ===== LOGIN MODAL (unchanged) ===== */
+        .login-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .login-modal-overlay.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .login-modal {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px 36px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+        .login-modal .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-dark);
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .login-modal .close-btn:hover {
+            opacity: 1;
+        }
+        .login-modal h2 {
+            margin: 0 0 8px 0;
+            color: var(--primary-color);
+            font-size: 24px;
+            text-align: center;
+        }
+        .login-modal .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .login-modal .form-group {
+            margin-bottom: 18px;
+        }
+        .login-modal .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .login-modal .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--input-bg);
+            color: var(--text-dark);
+        }
+        .login-modal .form-group input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(26, 80, 139, 0.12);
+        }
+        .login-modal .login-error {
+            color: var(--accent-color);
+            font-size: 13px;
+            text-align: center;
+            margin: 8px 0 12px 0;
+            display: none;
+        }
+        .login-modal .login-error.show {
+            display: block;
+        }
+        .login-modal .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+        }
+        .login-modal .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .login-modal .login-footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        /* ===== DASHBOARD STATS (unchanged) ===== */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--item-bg);
+            border-radius: 10px;
+            padding: 14px 16px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+        .stat-card .stat-number {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        .stat-card .stat-label {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+        }
+
+        /* ===== RESPONSIVE OVERRIDES (unchanged) ===== */
+        @media (max-width: 600px) {
+            nav {
+                padding: 8px 14px;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .logo-container {
+                justify-content: flex-start;
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            nav ul {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                background: var(--nav-bg);
+                padding: 10px 0;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                order: 10;
+            }
+            nav ul.open {
+                display: flex;
+            }
+            nav ul li {
+                width: 100%;
+                justify-content: center;
+            }
+            nav ul li a {
+                padding: 8px 12px;
+                width: 100%;
+                text-align: center;
+            }
+            .login-btn {
+                margin: 4px 0;
+            }
+            .card {
+                padding: 18px 16px;
+            }
+            .gallery-container {
+                height: 220px;
+            }
+            .admin-tabs button {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+            .login-modal {
+                padding: 28px 20px;
+            }
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .access-modal {
+                padding: 24px 18px;
+            }
+        }
+
+        /* ===== PDF ADMIN (unchanged) ===== */
+        .pdf-slots-container {
+            margin-top: 12px;
+        }
+        .pdf-slot-row {
+            background: var(--card-bg);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .pdf-slot-row .slot-id {
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--primary-color);
+            min-width: 40px;
+        }
+        .pdf-slot-row .slot-field {
+            flex: 1;
+            min-width: 100px;
+        }
+        .pdf-slot-row .slot-field input,
+        .pdf-slot-row .slot-field select {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            font-size: 13px;
+            background: var(--input-bg);
+            color: var(--text-dark);
+        }
+        .pdf-slot-row .slot-field input:focus,
+        .pdf-slot-row .slot-field select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(26, 80, 139, 0.12);
+        }
+        .pdf-slot-row .slot-actions {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .pdf-slot-row .slot-status {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .pdf-slot-row .slot-status.public {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .pdf-slot-row .slot-status.private {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .pdf-slot-row .slot-status.onlyme {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .pdf-slot-row .slot-status.everyone {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .pdf-slot-row .slot-field-text {
+            font-size: 13px;
+            color: #64748b;
+            padding: 2px 4px;
+        }
+        .pdf-slot-row .slot-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-right: 2px;
+        }
+        .pdf-admin-note {
+            background: var(--tag-pending-bg);
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: var(--text-dark);
+            border-left: 4px solid var(--warning);
+        }
+        .save-success {
+            background: var(--tag-approved-bg);
+            color: var(--tag-approved-text);
+            padding: 8px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            display: none;
+            margin-top: 8px;
+            border-left: 3px solid var(--success);
+        }
+        .save-success.show {
+            display: block;
+        }
+        .error-box {
+            background: var(--tag-rejected-bg);
+            color: var(--tag-rejected-text);
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-color);
+            margin: 12px 0;
+        }
+        .error-box .btn {
+            margin-top: 10px;
+        }
+
+        .access-request-item {
+            background: var(--card-bg);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .access-request-item .req-details {
+            font-size: 13px;
+            color: #64748b;
+            margin: 4px 0;
+        }
+        .access-request-item .req-details strong {
+            color: var(--text-dark);
+        }
+        .access-request-item .req-actions {
+            margin-top: 8px;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .access-request-item .req-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .access-request-item .req-name {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ADMIN BAR ===== -->
+    <div class="admin-bar" id="adminBar">Admin Mode Active</div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ===== LOGIN MODAL ===== -->
+    <div class="login-modal-overlay" id="loginModal">
+        <div class="login-modal">
+            <button class="close-btn" onclick="closeLoginModal()">✕</button>
+            <h2>Admin Login</h2>
+            <p class="subtitle">Sign in to manage your academic portal</p>
+            <form id="loginForm" onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label for="loginEmail">User ID</label>
+                    <input type="text" id="loginEmail" placeholder="Enter your user ID" required />
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required />
+                </div>
+                <div class="login-error" id="loginError">Invalid user ID or password.</div>
+                <button type="submit" class="btn btn-primary" id="loginSubmitBtn">
+                    <span id="loginBtnText">Sign In</span>
+                    <span id="loginBtnLoader" style="display:none;">
+                        <span class="spinner"></span> Signing in...
+                    </span>
+                </button>
+            </form>
+            <div class="login-footer">Secure • Hardcoded Admin Access</div>
+        </div>
+    </div>
+
+    <!-- ===== ACCESS MODAL (unchanged) ===== -->
+    <div class="access-modal-overlay" id="accessModal">
+        <div class="access-modal">
+            <button class="close-btn" onclick="closeAccessModal()">✕</button>
+            <h3 id="accessModalTitle">Request PDF Access</h3>
+            <p id="accessModalDesc">Please provide your details to request access to this PDF.</p>
+            <form id="accessForm" onsubmit="submitAccessRequest(event)">
+                <input type="hidden" id="accessPdfId" value="" />
+                <input type="hidden" id="accessPdfTitle" value="" />
+                <div class="form-group">
+                    <label for="accessName">Full Name</label>
+                    <input type="text" id="accessName" placeholder="Enter your full name" required />
+                </div>
+                <div class="form-group">
+                    <label for="accessEmail">Gmail Address</label>
+                    <input type="email" id="accessEmail" placeholder="your@gmail.com" required />
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="accessConsent" />
+                    <label for="accessConsent">
+                        I understand that this request will register my device for access to this PDF.
+                        My device information will only be used for access management.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary" id="accessSubmitBtn" disabled>
+                    <span id="accessBtnText">Submit Request</span>
+                    <span id="accessBtnLoader" style="display:none;">
+                        <span class="spinner"></span> Submitting...
+                    </span>
+                </button>
+                <div class="request-status" id="accessStatus"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav>
+        <div class="logo-container">
+            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783365177/iit_patna_logo_y1hnkm.jpg" alt="IIT Patna Logo" class="iit-logo" id="logoImg" onclick="triggerImageUpload('logoInput')" />
+            <input type="file" id="logoInput" class="image-upload-input" accept="image/*" onchange="handleImageUpload(this, 'logoImg')" />
+            <span class="logo-text">Subrata's Portal</span>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <ul id="navLinks">
+            <li><a onclick="showSection('home')" id="nav-home" class="active-nav">Home</a></li>
+            <li><a onclick="showSection('education')" id="nav-education">Education</a></li>
+            <li><a onclick="showSection('project')" id="nav-project">M.Sc. Project</a></li>
+            <li><a onclick="showSection('aim')" id="nav-aim">My Aim</a></li>
+            <li><a onclick="showSection('publications')" id="nav-publications">Publications</a></li>
+            <li><a onclick="showSection('certifications')" id="nav-certifications">Certifications</a></li>
+            <li><a onclick="showSection('conferences')" id="nav-conferences">Conferences</a></li>
+            <li><a onclick="showSection('studyhelp')" id="nav-studyhelp">Study Help</a></li>
+            <li><a onclick="showSection('gallery')" id="nav-gallery">Gallery</a></li>
+            <li><a onclick="showSection('reviews')" id="nav-reviews">Reviews <span class="badge-count" id="reviewBadge">0</span></a></li>
+            <li><a onclick="showSection('contact')" id="nav-contact">Contact</a></li>
+            <li><button class="login-btn" id="loginBtn" onclick="openLoginModal()">Admin Login</button></li>
+        </ul>
+    </nav>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <div class="bg-slider">
+            <div class="bg-slide active" id="slide0" style="background-image: url('https://res.cloudinary.com/hqvswosp/image/upload/v1783320812/IIT_admin_block_1_phbbtc.png');"></div>
+            <div class="bg-slide" id="slide1" style="background-image: url('https://res.cloudinary.com/hqvswosp/image/upload/v1783320810/iit_patna_admin_front_view_bwqyyj.png');"></div>
+            <div class="bg-slide" id="slide2" style="background-image: url('https://res.cloudinary.com/hqvswosp/image/upload/v1783320812/IIT_patna_Block_4_pqpf5t.png');"></div>
+            <div class="bg-slide" id="slide3" style="background-image: url('https://res.cloudinary.com/hqvswosp/image/upload/v1783320812/iit_patna_1st_gate_iwt2t4.png');"></div>
+        </div>
+        <div class="profile-container">
+            <div>
+                <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783319141/ucznirqozegw2rz07zac.jpg" alt="Subrata Pramanik" class="profile-img" id="profileImg" onclick="triggerImageUpload('profileInput')" />
+                <input type="file" id="profileInput" class="image-upload-input" accept="image/*" onchange="handleImageUpload(this, 'profileImg')" />
+            </div>
+            <div class="profile-text">
+                <h1 id="edit-name">SUBRATA PRAMANIK</h1>
+                <p id="edit-title">M.Sc. Student in Chemistry</p>
+                <p style="font-size:14px; opacity:0.9;">Indian Institute of Technology Patna</p>
+            </div>
+        </div>
+
+        <!-- ===== 3D MOLECULE – Complex Organic Molecule (transparent background) ===== -->
+        <div id="molecule-container"></div>
+    </header>
+
+    <!-- ===== MAIN CONTAINER ===== -->
+    <div class="container">
+
+        <!-- ===== LEFT COLUMN ===== -->
+        <main id="mainContent">
+
+            <!-- ===== 1. HOME ===== -->
+            <section id="home" class="dynamic-section active-section card">
+                <h2>Home</h2>
+                <div id="edit-home"><h1><p style="color:blue;">Welcome to My Website</p></h1>
+
+Hello and welcome!
+
+<p>I'm <b>Subrata Pramanik,</b> an MSc Chemistry student at <b>Indian Institute of Technology Patna</b> with a strong interest in Organic Chemistry, research, and scientific learning. This website is a platform where I share my academic journey, chemistry notes, study resources, educational content, and research interests.</p>
+
+    <p>Explore chemistry concepts, reaction mechanisms, study notes, academic resources, and materials available through my <strong>Study Help Centre</strong>. This platform is dedicated to supporting students with quality educational content while sharing
+    my learning journey in chemistry. Whether you're preparing for exams, strengthening your concepts, or simply exploring chemistry, I hope you find this website informative, inspiring, and helpful.</p>
+
+<h3><p style="color:green;">Thank you for visiting </p></h3></div>
+
+                    <div class="follow-section">
+                        <h3 id="edit-follow-title">Follow Me</h3>
+
+                        <div class="social-links-container">
+                            <!-- LinkedIn -->
+                            <div class="social-item">
+                                <a href="https://www.linkedin.com/in/subrata-pramanik-1687982b6" target="_blank" id="liLink">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/145/145807.png" alt="LinkedIn" class="social-logo" />
+                                    <span id="edit-li-name">LinkedIn Profile</span>
+                                </a>
+                            </div>
+
+                            <!-- Facebook -->
+                            <div class="social-item">
+                                <a href="https://www.facebook.com/subrata.pramanik.18659041" target="_blank" id="fbLink">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/124/124010.png" alt="Facebook" class="social-logo" />
+                                    <span id="edit-fb-name">Facebook Page</span>
+                                </a>
+                            </div>
+
+                            <!-- Instagram -->
+                            <div class="social-item">
+                                <a href="https://www.instagram.com/iam_subrata5/?hl=en" target="_blank" id="igLink">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram" class="social-logo" />
+                                    <span id="edit-ig-name">Instagram Profile</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="social-edit-box" id="socialEditBox">
+                            <strong style="display:block; margin-bottom:6px; color:var(--text-dark);">Edit Social Links (Admin):</strong>
+                            <div><label>LinkedIn:</label> <input type="text" id="liUrlInput" value="https://www.linkedin.com/in/subrata-pramanik-1687982b6" oninput="updateSocialLinks()" /></div>
+                            <div><label>Facebook:</label> <input type="text" id="fbUrlInput" value="https://www.facebook.com/subrata.pramanik.18659041" oninput="updateSocialLinks()" /></div>
+                            <div><label>Instagram:</label> <input type="text" id="igUrlInput" value="https://www.instagram.com/iam_subrata5/?hl=en" oninput="updateSocialLinks()" /></div>
+                        </div>
+                    </div>
+                </section>
+                <!-- ===== 2. EDUCATION ===== -->
+                <section id="education" class="dynamic-section card">
+                    <h2>Degrees &amp; Qualifications</h2>
+                    <div id="edit-edu">
+                        <ul>
+                            <li><strong>M.Sc. in Chemistry</strong> (Enrolled, 2nd Semester)<br />IIT Patna</li>
+                            <br />
+                            <li><strong>B.Sc. in Chemistry</strong> (Completed)<br />Graduated with Core Chemistry Honors.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- ===== 3. M.SC PROJECT ===== -->
+                <section id="project" class="dynamic-section card">
+                    <h2>M.Sc. Research Project</h2>
+                    <div id="edit-project">
+                        <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783372335/images_2_pnhfoe.jpg" alt="Supervisor" class="supervisor-img" style="width:130px;height:165px;object-fit:cover;border-radius:10px;border:4px solid white;box-shadow:0 5px 15px rgba(0,0,0,0.2);margin-bottom:15px;">
+                        <p><strong>Project Supervisor:</strong> Dr. [Professor's Name]</p>
+                        <p><strong>Research Topic:</strong> [Enter the core topic/title of your ongoing M.Sc. project work here]</p>
+                        <p><strong>Description:</strong> This research segment investigates complex experimental methodologies and molecular alignments aligned with advanced chemical systems.</p>
+                    </div>
+                    <div>
+                        <p>
+                            <a href="https://www.aklab-iitp.com"
+                            target="_blank"
+                            style="text-decoration:none;color:#0d6efd;font-weight:600;">
+                        Click Here to Visit My Supervisor's Website
+                    </a>
+                </p> </div>
+            </section>
+
+            <!-- ===== 4. AIM ===== -->
+            <section id="aim" class="dynamic-section card">
+                <h2>My Future Aim</h2>
+                <div id="edit-aim">My primary goal is to carry out cutting-edge research in advanced areas of chemical sciences. Upon completing my M.Sc. program, I aim to pursue a Ph.D. in Germany or at other top-tier global institutions. I aspire to contribute fundamentally to challenging domains like chemical thermodynamics, spectroscopy, or material synthesis, collaborating with world-class mentors and research facilities.</div>
+            </section>
+
+            <!-- ===== 5. PUBLICATIONS ===== -->
+            <section id="publications" class="dynamic-section card">
+                <h2>Publications &amp; Research Papers</h2>
+                <div id="edit-pub">
+                    <p><em>Research works, project dissertations, and manuscripts are currently under preparation. Publications will be updated here soon.</em></p>
+                    <ul>
+                        <li><small>[Upcoming Paper]</small> Studies on advanced chemical thermodynamics and spectral analysis models.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ===== 6. CERTIFICATIONS ===== -->
+            <section id="certifications" class="dynamic-section card">
+                <h2>Certifications</h2>
+                <div id="edit-certifications">
+                    <p><em>List your professional and academic certifications here.</em></p>
+                    <ul>
+                        <li><strong>Certification 1</strong> – Issuing Organization, Year</li>
+                        <li><strong>Certification 2</strong> – Issuing Organization, Year</li>
+                        <li><strong>Certification 3</strong> – Issuing Organization, Year</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ===== 7. CONFERENCES ===== -->
+            <section id="conferences" class="dynamic-section card">
+                <h2>Conferences &amp; Seminars Attended</h2>
+                <div id="edit-conferences">
+                    <p><em>Detail your participation in conferences, workshops, and seminars.</em></p>
+                    <ul>
+                        <li><strong>Conference Name</strong> – Location, Date – Presentation/Poster</li>
+                        <li><strong>Seminar/Workshop</strong> – Organizer, Date</li>
+                        <li><strong>National/International Symposium</strong> – Topic, Year</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ===== 8. STUDY HELP (unchanged) ===== -->
+            <section id="studyhelp" class="dynamic-section card">
+                <h2>Study Help Center <small>— IIT Notes &amp; Resources</small></h2>
+                <p style="font-size:14px; color:#64748b; margin-top:-6px; margin-bottom:18px;">
+                    Click <strong>"Open PDF"</strong> to view the material. Some chapters may require permission.
+                </p>
+                <div id="studyHelpPublic">
+                    <div class="empty-state"><span class="icon">📖</span>Loading study materials...</div>
+                </div>
+            </section>
+
+            <!-- ===== 9. GALLERY — 10 permanently fixed images, no editing ===== -->
+            <section id="gallery" class="dynamic-section card">
+                <h2>Photo Gallery</h2>
+                <p><h4><b>Capturing My Academic Journey Through Memorable Campus Moments</b></h4></p>
+                <div class="gallery-container">
+                    <button class="gallery-btn prev" onclick="moveGallerySlide(-1)">&#10094;</button>
+                    <button class="gallery-btn next" onclick="moveGallerySlide(1)">&#10095;</button>
+                    <div class="gallery-wrapper">
+                        <div class="gallery-slide active-g" id="g-slide0">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320766/last_day_photo_gm_nulgjx.jpg" alt="Gallery 1" id="galImg0" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide1">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320765/with_gm_teacher_unucrz.jpg" alt="Gallery 2" id="galImg1" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide2">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320764/iit_patna_teacher_day_photo_qahe1t.jpg" alt="Gallery 3" id="galImg2" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide3">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320763/iit_department_sirs_o9cict.jpg" alt="Gallery 4" id="galImg3" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide4">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320763/iit_patna_semener_photo_qmtuvd.jpg" alt="Gallery 5" id="galImg4" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide5">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320763/GM_last_day_photo1_onpo52.jpg" alt="Gallery 6" id="galImg5" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide6">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320763/gm_lab_photo_2_ozkhnw.jpg" alt="Gallery 7" id="galImg6" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide7">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1784984707/lab_photo_of_senior_gn_xzqsim.jpg" alt="Gallery 8" id="galImg7" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide8">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320762/iit_with_dost_cojfkl.jpg" alt="Gallery 9" id="galImg8" />
+                        </div>
+                        <div class="gallery-slide" id="g-slide9">
+                            <img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783320759/GM_lab_photo_jtqy3f.jpg" alt="Gallery 10" id="galImg9" />
+                        </div>
+                    </div>
+                    <div class="gallery-dots">
+                        <span class="dot active-dot" onclick="setGallerySlide(0)"></span>
+                        <span class="dot" onclick="setGallerySlide(1)"></span>
+                        <span class="dot" onclick="setGallerySlide(2)"></span>
+                        <span class="dot" onclick="setGallerySlide(3)"></span>
+                        <span class="dot" onclick="setGallerySlide(4)"></span>
+                        <span class="dot" onclick="setGallerySlide(5)"></span>
+                        <span class="dot" onclick="setGallerySlide(6)"></span>
+                        <span class="dot" onclick="setGallerySlide(7)"></span>
+                        <span class="dot" onclick="setGallerySlide(8)"></span>
+                        <span class="dot" onclick="setGallerySlide(9)"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 10. REVIEWS ===== -->
+            <section id="reviews" class="dynamic-section card">
+                <h2>Reviews &amp; Feedback <small>— Share your thoughts</small></h2>
+                <div style="background:var(--item-bg); border-radius:8px; padding:16px 18px; margin-bottom:22px;">
+                    <h4 style="margin:0 0 12px 0; color:var(--primary-color);">Write a Review</h4>
+                    <form id="reviewForm" onsubmit="submitReview(event)">
+                        <div class="form-group">
+                            <label>Your Name</label>
+                            <input type="text" id="reviewName" placeholder="Your name" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Your Message / Review</label>
+                            <textarea id="reviewText" placeholder="Write your feedback..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                        <div id="reviewSubmitStatus" style="margin-top:10px; font-weight:500; display:none;"></div>
+                    </form>
+                </div>
+                <div id="reviewsList">
+                    <div class="empty-state"><span class="icon">📭</span>No approved reviews yet.</div>
+                </div>
+            </section>
+
+            <!-- ===== 11. CONTACT ===== -->
+            <section id="contact" class="dynamic-section card">
+                <h2>Send a Message <small>— Get in touch</small></h2>
+                <p style="font-size:14px; color:#64748b; margin-top:-6px; margin-bottom:18px;">
+                    <h3>For suggestions, collaborations, academic discussions, or any questions related to chemistry, please fill out the form below. I'll get back to you as soon as possible.
+
+                    </p>
+                    <form id="contactForm" onsubmit="sendMessage(event)">
+                        <div class="form-group" id="nameGroup">
+                            <label for="contactName">Full Name <span class="required">*</span></label>
+                            <input type="text" id="contactName" placeholder="Your full name" required />
+                            <div class="error-message">Please enter your full name.</div>
+                        </div>
+                        <div class="form-group" id="emailGroup">
+                            <label for="contactEmail">Email Address <span class="required">*</span></label>
+                            <input type="email" id="contactEmail" placeholder="your@email.com" required />
+                            <div class="error-message">Please enter a valid email address.</div>
+                        </div>
+                        <div class="form-group" id="subjectGroup">
+                            <label for="contactSubject">Subject <span class="required">*</span></label>
+                            <input type="text" id="contactSubject" placeholder="What's this about?" required />
+                            <div class="error-message">Please enter a subject.</div>
+                        </div>
+                        <div class="form-group" id="messageGroup">
+                            <label for="contactMessage">Message <span class="required">*</span></label>
+                            <textarea id="contactMessage" rows="5" placeholder="Write your message here..." required></textarea>
+                            <div class="error-message">Please enter your message.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="sendBtn">
+                            <span id="btnText">Send Message</span>
+                            <span id="btnLoader" style="display:none;">
+                                <span class="spinner"></span> Sending...
+                            </span>
+                        </button>
+                        <div class="form-status" id="formStatus"></div>
+                    </form>
+                </section>
+
+            </main>
+
+            <!-- ===== RIGHT COLUMN ===== -->
+            <aside>
+
+                <!-- CV Download -->
+                <div class="card" style="text-align:center;">
+                    <h2>Curriculum Vitae</h2>
+                    <p style="font-size:14px;">Explore my complete academic background.</p>
+                    <a href="https://drive.google.com/file/d/1N3o5Tdj3_ILR_GvfTdZyL-ShXoP6EoTJ/view?usp=drive_link" target="_blank" class="cv-btn" id="cvLinkBtn">DOWNLOAD CV</a>
+                    <div class="cv-edit-box" id="cvEditBox">
+                        <label style="font-size:12px; font-weight:bold; color:var(--primary-color);">Modify CV Drive Link:</label>
+                        <input type="text" id="cvUrlInput" value="https://drive.google.com/file/d/1N3o5Tdj3_ILR_GvfTdZyL-ShXoP6EoTJ/view?usp=drive_link" oninput="updateCvLink()" />
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div class="card">
+                    <h2>Contact Information</h2>
+                    <ul class="contact-list">
+                        <li><strong>Email:</strong><br /><span id="edit-email">subrata25iitp@gmail.com</span></li>
+                        <li><strong>Address:</strong><br /><span id="edit-address">Kalam Hostel Room No- 614, IIT Patna, Bihta, Patna, Bihar, PIN - 801103</span></li>
+                    </ul>
+                </div>
+
+                <!-- ===== ADMIN PANEL ===== -->
+                <div class="card admin-panel-toggle" id="adminPanel">
+                    <h2>Admin Dashboard</h2>
+                    <p style="font-size:13px; color:#64748b;">Manage reviews, messages, access requests, and study materials.</p>
+
+                    <div class="dashboard-stats" id="dashboardStats">
+                        <div class="stat-card">
+                            <div class="stat-number" id="statToday">0</div>
+                            <div class="stat-label">Today's Visitors</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="statTotal">0</div>
+                            <div class="stat-label">Total Visitors</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="statPageviews">0</div>
+                            <div class="stat-label">Page Views</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="statPendingReviews">0</div>
+                            <div class="stat-label">Pending Reviews</div>
+                        </div>
+                    </div>
+
+                    <div class="admin-tabs">
+                        <button class="active-tab" data-tab="tab-reviews" onclick="switchAdminTab('tab-reviews', this)">Reviews</button>
+                        <button data-tab="tab-messages" onclick="switchAdminTab('tab-messages', this)">Messages</button>
+                        <button data-tab="tab-access" onclick="switchAdminTab('tab-access', this)">Access Requests</button>
+                        <button data-tab="tab-materials" onclick="switchAdminTab('tab-materials', this)">Study Materials</button>
+                    </div>
+
+                    <div class="admin-tab-content active-tab-content" id="tab-reviews">
+                        <div id="adminReviewsList"></div>
+                    </div>
+                    <div class="admin-tab-content" id="tab-messages">
+                        <div id="adminMessagesList"></div>
+                    </div>
+                    <div class="admin-tab-content" id="tab-access">
+                        <div id="adminAccessRequestsList"></div>
+                    </div>
+                    <div class="admin-tab-content" id="tab-materials">
+                        <div id="adminMaterialsList"></div>
+                    </div>
+
+                    <div style="margin-top:18px; text-align:right;">
+                        <button class="btn btn-danger btn-sm" onclick="handleAdminLogout()">Logout</button>
+                    </div>
+                </div>
+
+            </aside>
+
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-left">
+                    <div class="footer-clock" id="footerClock">
+                        <div class="time" id="footerIstTime">--:--:--</div>
+                        <div class="date" id="footerIstDate">Loading...</div>
+                    </div>
+                    <button class="footer-theme-toggle" onclick="toggleTheme()" id="footerThemeBtn">
+                        <span class="icon" id="footerThemeIcon">🌙</span>
+                        <span id="footerThemeLabel">Dark Mode</span>
+                    </button>
+                </div>
+                <div class="footer-copy">
+                    &copy; 2026 Subrata Pramanik | All Rights Reserved
+                </div>
+            </div>
+        </footer>
+
+
+        <!-- ========================================================== -->
+        <!-- ===== JAVASCRIPT ===== -->
+        <!-- ========================================================== -->
+        <script>
+            // =============================================================
+            //  FIREBASE CONFIG
+            // =============================================================
+            const firebaseConfig = {
+                apiKey: "AIzaSyCmlBnKuc-kOlsvp8c22Ph5eDDfCwe4chs",
+                authDomain: "subrata-portal.firebaseapp.com",
+                projectId: "subrata-portal",
+                storageBucket: "subrata-portal.firebasestorage.app",
+                messagingSenderId: "647519058408",
+                appId: "1:647519058408:web:9a9766a51facf43c294c5d",
+                measurementId: "G-JRVK4YSX38"
+            };
+            firebase.initializeApp(firebaseConfig);
+            const db = firebase.firestore();
+
+            // =============================================================
+            //  STATE VARIABLES
+            // =============================================================
+            let isAdmin = false;
+            const ADMIN_USER = "Subrata@iitp25";
+            const ADMIN_PASS = "Nodu@2003";
+            let pdfSlotsData = [];
+            const TOTAL_SLOTS = 20;
+
+            // Firestore reference for site content
+            const SITE_CONTENT_DOC = 'siteContent/main';
+
+            // =============================================================
+            //  SECTION PERSISTENCE (unchanged)
+            // =============================================================
+            const SECTION_STORAGE_KEY = 'subrata_active_section';
+
+            function saveActiveSection(sectionId) {
+                try {
+                    localStorage.setItem(SECTION_STORAGE_KEY, sectionId);
+                } catch (e) {}
+            }
+
+            function getSavedSection() {
+                try {
+                    return localStorage.getItem(SECTION_STORAGE_KEY) || 'home';
+                } catch (e) {
+                    return 'home';
+                }
+            }
+
+            // =============================================================
+            //  DEVICE ID DETECTION (unchanged)
+            // =============================================================
+            const DEVICE_ID_KEY = 'subrata_device_id';
+
+            function getDeviceId() {
+                let deviceId = localStorage.getItem(DEVICE_ID_KEY);
+                if (!deviceId) {
+                    deviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 8);
+                    localStorage.setItem(DEVICE_ID_KEY, deviceId);
+                }
+                return deviceId;
+            }
+
+            function getVisitorIP() {
+                return new Promise((resolve) => {
+                    fetch('https://api.ipify.org?format=json')
+                        .then(res => res.json())
+                        .then(data => resolve(data.ip || 'unknown'))
+                        .catch(() => {
+                            fetch('https://ipapi.co/json/')
+                                .then(res => res.json())
+                                .then(data => resolve(data.ip || 'unknown'))
+                                .catch(() => resolve('unknown'));
+                        });
+                });
+            }
+
+            function getBrowserInfo() {
+                return navigator.userAgent || 'unknown';
+            }
+
+            // =============================================================
+            //  TOAST (unchanged)
+            // =============================================================
+            function showToast(msg, type) {
+                const t = document.getElementById('toast');
+                t.textContent = msg;
+                t.className = 'toast ' + (type || 'info') + ' show';
+                clearTimeout(t._timer);
+                t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+            }
+
+            // =============================================================
+            //  BACKGROUND SLIDER, GALLERY, NAVIGATION (unchanged)
+            // =============================================================
+            let bgSlides = document.querySelectorAll('.bg-slide');
+            let bgIndex = 0;
+            setInterval(() => {
+                bgSlides[bgIndex].classList.remove('active');
+                bgIndex = (bgIndex + 1) % bgSlides.length;
+                bgSlides[bgIndex].classList.add('active');
+            }, 5000);
+
+            let galIndex = 0;
+            const totalGal = 10;
+            let galInterval = setInterval(() => moveGallerySlide(1), 4000);
+
+            function moveGallerySlide(dir) {
+                let old = galIndex;
+                galIndex = (galIndex + dir + totalGal) % totalGal;
+                animateGal(old, galIndex, dir);
+            }
+
+            function setGallerySlide(idx) {
+                if (idx === galIndex) return;
+                let old = galIndex;
+                let dir = idx > galIndex ? 1 : -1;
+                galIndex = idx;
+                animateGal(old, galIndex, dir);
+            }
+
+            function animateGal(oldIdx, newIdx, dir) {
+                clearInterval(galInterval);
+                galInterval = setInterval(() => moveGallerySlide(1), 4000);
+                let allSlides = document.querySelectorAll('.gallery-slide');
+                let allDots = document.querySelectorAll('.gallery-dots .dot');
+                allSlides.forEach(s => {
+                    s.classList.remove('active-g', 'exit-g');
+                    s.style.left = dir > 0 ? '100%' : '-100%';
+                });
+                if (allSlides[oldIdx]) {
+                    allSlides[oldIdx].classList.add('exit-g');
+                    allSlides[oldIdx].style.left = dir > 0 ? '-100%' : '100%';
+                }
+                if (allSlides[newIdx]) {
+                    allSlides[newIdx].classList.add('active-g');
+                    allSlides[newIdx].style.left = '0';
+                }
+                allDots.forEach(d => d.classList.remove('active-dot'));
+                if (allDots[newIdx]) allDots[newIdx].classList.add('active-dot');
+            }
+
+            function showSection(id) {
+                saveActiveSection(id);
+                document.querySelectorAll('.dynamic-section').forEach(s => s.classList.remove('active-section'));
+                const target = document.getElementById(id);
+                if (target) target.classList.add('active-section');
+
+                document.querySelectorAll('#navLinks a').forEach(a => a.classList.remove('active-nav'));
+                const navLink = document.getElementById('nav-' + id);
+                if (navLink) navLink.classList.add('active-nav');
+
+                updateBadges();
+                if (id === 'studyhelp') {
+                    renderStudyHelpPublic();
+                }
+
+                const navUl = document.getElementById('navLinks');
+                if (navUl.classList.contains('open')) {
+                    navUl.classList.remove('open');
+                    document.getElementById('menuToggle').classList.remove('open');
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const toggle = document.getElementById('menuToggle');
+                const navUl = document.getElementById('navLinks');
+                toggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    navUl.classList.toggle('open');
+                    toggle.classList.toggle('open');
+                });
+                document.addEventListener('click', function(e) {
+                    if (!navUl.contains(e.target) && !toggle.contains(e.target)) {
+                        navUl.classList.remove('open');
+                        toggle.classList.remove('open');
+                    }
+                });
+            });
+
+            // =============================================================
+            //  IMAGE UPLOAD (only profile & logo remain editable; gallery fixed)
+            // =============================================================
+            function triggerImageUpload(id) {
+                if (isAdmin) document.getElementById(id)?.click();
+            }
+
+            function handleImageUpload(input, targetId) {
+                if (input.files && input.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        const el = document.getElementById(targetId);
+                        if (el) el.src = e.target.result;
+                    };
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+
+            // Social & CV updates (unchanged)
+            function updateSocialLinks() {
+                document.getElementById('liLink').href = document.getElementById('liUrlInput').value;
+                document.getElementById('fbLink').href = document.getElementById('fbUrlInput').value;
+                document.getElementById('igLink').href = document.getElementById('igUrlInput').value;
+            }
+
+            function updateCvLink() {
+                document.getElementById('cvLinkBtn').href = document.getElementById('cvUrlInput').value;
+            }
+
+            // =============================================================
+            //  THEME TOGGLE (unchanged)
+            // =============================================================
+            function getPreferredTheme() {
+                const saved = localStorage.getItem('theme');
+                if (saved) return saved;
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+
+            function applyTheme(theme) {
+                document.documentElement.setAttribute('data-theme', theme);
+                localStorage.setItem('theme', theme);
+                const icon = document.getElementById('footerThemeIcon');
+                const label = document.getElementById('footerThemeLabel');
+                if (theme === 'dark') {
+                    icon.textContent = '☀️';
+                    label.textContent = 'Light Mode';
+                } else {
+                    icon.textContent = '🌙';
+                    label.textContent = 'Dark Mode';
+                }
+            }
+
+            function toggleTheme() {
+                const current = document.documentElement.getAttribute('data-theme') || 'light';
+                const next = current === 'dark' ? 'light' : 'dark';
+                applyTheme(next);
+                showToast(next === 'dark' ? 'Dark mode enabled' : 'Light mode enabled', 'info');
+            }
+            applyTheme(getPreferredTheme());
+
+            // =============================================================
+            //  IST CLOCK (unchanged)
+            // =============================================================
+            function updateFooterISTClock() {
+                const now = new Date();
+                const istOptions = {
+                    timeZone: 'Asia/Kolkata',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                };
+                const dateOptions = {
+                    timeZone: 'Asia/Kolkata',
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                };
+                document.getElementById('footerIstTime').textContent = now.toLocaleString('en-IN', istOptions);
+                document.getElementById('footerIstDate').textContent = now.toLocaleString('en-IN', dateOptions);
+            }
+            updateFooterISTClock();
+            setInterval(updateFooterISTClock, 1000);
+
+            // =============================================================
+            //  ADMIN LOGIN (unchanged)
+            // =============================================================
+            function openLoginModal() {
+                if (isAdmin) {
+                    handleAdminLogout();
+                    return;
+                }
+                document.getElementById('loginModal').classList.add('active');
+                document.getElementById('loginEmail').focus();
+                document.getElementById('loginError').classList.remove('show');
+                document.getElementById('loginForm').reset();
+            }
+
+            function closeLoginModal() {
+                document.getElementById('loginModal').classList.remove('active');
+            }
+
+            document.getElementById('loginModal').addEventListener('click', function(e) {
+                if (e.target === this) closeLoginModal();
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closeLoginModal();
+            });
+
+            function handleAdminLogin(e) {
+                e.preventDefault();
+                const userid = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value.trim();
+                const errorEl = document.getElementById('loginError');
+                const submitBtn = document.getElementById('loginSubmitBtn');
+                const btnText = document.getElementById('loginBtnText');
+                const btnLoader = document.getElementById('loginBtnLoader');
+
+                if (!userid || !password) {
+                    errorEl.textContent = 'Please fill in both fields.';
+                    errorEl.classList.add('show');
+                    return;
+                }
+
+                errorEl.classList.remove('show');
+                submitBtn.disabled = true;
+                btnText.style.display = 'none';
+                btnLoader.style.display = 'inline';
+
+                setTimeout(() => {
+                    if (userid === ADMIN_USER && password === ADMIN_PASS) {
+                        isAdmin = true;
+                        closeLoginModal();
+                        enableAdminMode();
+                        showToast('✅ Welcome Admin!', 'success');
+                    } else {
+                        errorEl.textContent = 'Invalid user ID or password.';
+                        errorEl.classList.add('show');
+                    }
+                    submitBtn.disabled = false;
+                    btnText.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                }, 600);
+            }
+
+            function handleAdminLogout() {
+                isAdmin = false;
+                disableAdminMode();
+                showToast('🔒 Logged out successfully.', 'info');
+            }
+
+            // =============================================================
+            //  FIREBASE SITE CONTENT – PERSISTENCE (NEW)
+            // =============================================================
+
+            // Default content (same as initial HTML)
+            const defaultSiteContent = {
+                name: 'SUBRATA PRAMANIK',
+                title: 'M.Sc. Student in Chemistry',
+                home: '<h1><p style="color:blue;">Welcome to My Website</p></h1>\n\nHello and welcome!\n\n<p>I\'m <b>Subrata Pramanik,</b> an MSc Chemistry student at <b>Indian Institute of Technology Patna</b> with a strong interest in Organic Chemistry, research, and scientific learning. This website is a platform where I share my academic journey, chemistry notes, study resources, educational content, and research interests.</p>\n\n    <p>Explore chemistry concepts, reaction mechanisms, study notes, academic resources, and materials available through my <strong>Study Help Centre</strong>. This platform is dedicated to supporting students with quality educational content while sharing\n    my learning journey in chemistry. Whether you\'re preparing for exams, strengthening your concepts, or simply exploring chemistry, I hope you find this website informative, inspiring, and helpful.</p>\n\n<h3><p style="color:green;">Thank you for visiting </p></h3>',
+                education: '<ul>\n                            <li><strong>M.Sc. in Chemistry</strong> (Enrolled, 2nd Semester)<br />IIT Patna</li>\n                            <br />\n                            <li><strong>B.Sc. in Chemistry</strong> (Completed)<br />Graduated with Core Chemistry Honors.</li>\n                        </ul>',
+                project: '<img src="https://res.cloudinary.com/hqvswosp/image/upload/v1783372335/images_2_pnhfoe.jpg" alt="Supervisor" class="supervisor-img" style="width:130px;height:165px;object-fit:cover;border-radius:10px;border:4px solid white;box-shadow:0 5px 15px rgba(0,0,0,0.2);margin-bottom:15px;">\n                        <p><strong>Project Supervisor:</strong> Dr. [Professor\'s Name]</p>\n                        <p><strong>Research Topic:</strong> [Enter the core topic/title of your ongoing M.Sc. project work here]</p>\n                        <p><strong>Description:</strong> This research segment investigates complex experimental methodologies and molecular alignments aligned with advanced chemical systems.</p>',
+                aim: 'My primary goal is to carry out cutting-edge research in advanced areas of chemical sciences. Upon completing my M.Sc. program, I aim to pursue a Ph.D. in Germany or at other top-tier global institutions. I aspire to contribute fundamentally to challenging domains like chemical thermodynamics, spectroscopy, or material synthesis, collaborating with world-class mentors and research facilities.',
+                publications: '<p><em>Research works, project dissertations, and manuscripts are currently under preparation. Publications will be updated here soon.</em></p>\n                    <ul>\n                        <li><small>[Upcoming Paper]</small> Studies on advanced chemical thermodynamics and spectral analysis models.</li>\n                    </ul>',
+                certifications: '<p><em>List your professional and academic certifications here.</em></p>\n                    <ul>\n                        <li><strong>Certification 1</strong> – Issuing Organization, Year</li>\n                        <li><strong>Certification 2</strong> – Issuing Organization, Year</li>\n                        <li><strong>Certification 3</strong> – Issuing Organization, Year</li>\n                    </ul>',
+                conferences: '<p><em>Detail your participation in conferences, workshops, and seminars.</em></p>\n                    <ul>\n                        <li><strong>Conference Name</strong> – Location, Date – Presentation/Poster</li>\n                        <li><strong>Seminar/Workshop</strong> – Organizer, Date</li>\n                        <li><strong>National/International Symposium</strong> – Topic, Year</li>\n                    </ul>',
+                email: 'subrata25iitp@gmail.com',
+                address: 'Kalam Hostel Room No- 614, IIT Patna, Bihta, Patna, Bihar, PIN - 801103',
+                followTitle: 'Follow Me',
+                liName: 'LinkedIn Profile',
+                fbName: 'Facebook Page',
+                igName: 'Instagram Profile',
+                liUrl: 'https://www.linkedin.com/in/subrata-pramanik-1687982b6',
+                fbUrl: 'https://www.facebook.com/subrata.pramanik.18659041',
+                igUrl: 'https://www.instagram.com/iam_subrata5/?hl=en',
+                cvUrl: 'https://drive.google.com/file/d/1N3o5Tdj3_ILR_GvfTdZyL-ShXoP6EoTJ/view?usp=drive_link',
+                // Images are not saved; they remain as src attributes
+            };
+
+            // Function to get current content from DOM
+            function getSiteContentFromDOM() {
+                return {
+                    name: document.getElementById('edit-name')?.textContent || '',
+                    title: document.getElementById('edit-title')?.textContent || '',
+                    home: document.getElementById('edit-home')?.innerHTML || '',
+                    education: document.getElementById('edit-edu')?.innerHTML || '',
+                    project: document.getElementById('edit-project')?.innerHTML || '',
+                    aim: document.getElementById('edit-aim')?.innerHTML || '',
+                    publications: document.getElementById('edit-pub')?.innerHTML || '',
+                    certifications: document.getElementById('edit-certifications')?.innerHTML || '',
+                    conferences: document.getElementById('edit-conferences')?.innerHTML || '',
+                    email: document.getElementById('edit-email')?.textContent || '',
+                    address: document.getElementById('edit-address')?.textContent || '',
+                    followTitle: document.getElementById('edit-follow-title')?.textContent || '',
+                    liName: document.getElementById('edit-li-name')?.textContent || '',
+                    fbName: document.getElementById('edit-fb-name')?.textContent || '',
+                    igName: document.getElementById('edit-ig-name')?.textContent || '',
+                    liUrl: document.getElementById('liUrlInput')?.value || '',
+                    fbUrl: document.getElementById('fbUrlInput')?.value || '',
+                    igUrl: document.getElementById('igUrlInput')?.value || '',
+                    cvUrl: document.getElementById('cvUrlInput')?.value || '',
+                };
+            }
+
+            // Apply content to DOM
+            function applySiteContent(data) {
+                if (!data) return;
+                if (data.name) document.getElementById('edit-name').textContent = data.name;
+                if (data.title) document.getElementById('edit-title').textContent = data.title;
+                if (data.home) document.getElementById('edit-home').innerHTML = data.home;
+                if (data.education) document.getElementById('edit-edu').innerHTML = data.education;
+                if (data.project) document.getElementById('edit-project').innerHTML = data.project;
+                if (data.aim) document.getElementById('edit-aim').innerHTML = data.aim;
+                if (data.publications) document.getElementById('edit-pub').innerHTML = data.publications;
+                if (data.certifications) document.getElementById('edit-certifications').innerHTML = data.certifications;
+                if (data.conferences) document.getElementById('edit-conferences').innerHTML = data.conferences;
+                if (data.email) document.getElementById('edit-email').textContent = data.email;
+                if (data.address) document.getElementById('edit-address').textContent = data.address;
+                if (data.followTitle) document.getElementById('edit-follow-title').textContent = data.followTitle;
+                if (data.liName) document.getElementById('edit-li-name').textContent = data.liName;
+                if (data.fbName) document.getElementById('edit-fb-name').textContent = data.fbName;
+                if (data.igName) document.getElementById('edit-ig-name').textContent = data.igName;
+                if (data.liUrl) document.getElementById('liUrlInput').value = data.liUrl;
+                if (data.fbUrl) document.getElementById('fbUrlInput').value = data.fbUrl;
+                if (data.igUrl) document.getElementById('igUrlInput').value = data.igUrl;
+                if (data.cvUrl) document.getElementById('cvUrlInput').value = data.cvUrl;
+                // Update social links and CV button
+                updateSocialLinks();
+                updateCvLink();
+            }
+
+            // Load from Firestore
+            async function loadSiteContentFromFirestore() {
+                try {
+                    const doc = await db.doc(SITE_CONTENT_DOC).get();
+                    if (doc.exists) {
+                        const data = doc.data();
+                        applySiteContent(data);
+                    } else {
+                        // No doc exists; create default
+                        await db.doc(SITE_CONTENT_DOC).set(defaultSiteContent);
+                        applySiteContent(defaultSiteContent);
+                    }
+                } catch (err) {
+                    console.error('Error loading site content from Firestore:', err);
+                    // Fallback to default
+                    applySiteContent(defaultSiteContent);
+                }
+            }
+
+            // Save all content to Firestore
+            async function saveAllContentToFirestore() {
+                if (!isAdmin) return;
+                try {
+                    const data = getSiteContentFromDOM();
+                    await db.doc(SITE_CONTENT_DOC).set(data, { merge: true });
+                    showToast('Content saved to Firebase.', 'success');
+                } catch (err) {
+                    console.error('Error saving content to Firestore:', err);
+                    showToast('Error saving content.', 'error');
+                }
+            }
+
+            // =============================================================
+            //  ENABLE / DISABLE ADMIN MODE (with Firestore saving)
+            // =============================================================
+            function enableAdminMode() {
+                document.getElementById('loginBtn').textContent = 'Logout Admin';
+                document.getElementById('adminBar').style.display = 'block';
+                document.getElementById('adminPanel').classList.add('active-toggle');
+                document.getElementById('cvEditBox').style.display = 'block';
+                document.getElementById('socialEditBox').style.display = 'block';
+
+                // Editable content
+                const editableIds = [
+                    'edit-name', 'edit-title', 'edit-home', 'edit-edu', 'edit-project',
+                    'edit-aim', 'edit-pub', 'edit-email', 'edit-address',
+                    'edit-follow-title', 'edit-li-name', 'edit-fb-name', 'edit-ig-name',
+                    'edit-certifications', 'edit-conferences'
+                ];
+                editableIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.contentEditable = 'true';
+                        el.classList.add('editable-active');
+                        // Remove old listeners and attach new ones
+                        el.removeEventListener('blur', saveAllContentToFirestore);
+                        el.addEventListener('blur', saveAllContentToFirestore);
+                    }
+                });
+
+                // Also listen to input changes on social and CV fields (they are input elements)
+                document.getElementById('liUrlInput').addEventListener('input', saveAllContentToFirestore);
+                document.getElementById('fbUrlInput').addEventListener('input', saveAllContentToFirestore);
+                document.getElementById('igUrlInput').addEventListener('input', saveAllContentToFirestore);
+                document.getElementById('cvUrlInput').addEventListener('input', saveAllContentToFirestore);
+
+                renderAdminReviews();
+                renderAdminMessages();
+                renderAdminAccessRequests();
+                renderAdminMaterials();
+                updateDashboardStats();
+            }
+
+            function disableAdminMode() {
+                document.getElementById('loginBtn').textContent = 'Admin Login';
+                document.getElementById('adminBar').style.display = 'none';
+                document.getElementById('adminPanel').classList.remove('active-toggle');
+                document.getElementById('cvEditBox').style.display = 'none';
+                document.getElementById('socialEditBox').style.display = 'none';
+
+                const editableIds = [
+                    'edit-name', 'edit-title', 'edit-home', 'edit-edu', 'edit-project',
+                    'edit-aim', 'edit-pub', 'edit-email', 'edit-address',
+                    'edit-follow-title', 'edit-li-name', 'edit-fb-name', 'edit-ig-name',
+                    'edit-certifications', 'edit-conferences'
+                ];
+                editableIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.contentEditable = 'false';
+                        el.classList.remove('editable-active');
+                        el.removeEventListener('blur', saveAllContentToFirestore);
+                    }
+                });
+
+                // Remove listeners from inputs
+                document.getElementById('liUrlInput').removeEventListener('input', saveAllContentToFirestore);
+                document.getElementById('fbUrlInput').removeEventListener('input', saveAllContentToFirestore);
+                document.getElementById('igUrlInput').removeEventListener('input', saveAllContentToFirestore);
+                document.getElementById('cvUrlInput').removeEventListener('input', saveAllContentToFirestore);
+
+                // Clear any pending intervals (we removed the auto-save interval)
+            }
+
+            // =============================================================
+            //  REVIEWS (Firestore with onSnapshot) – unchanged
+            // =============================================================
+            let reviewsCache = [];
+
+            function loadReviewsFromFirestore() {
+                db.collection('reviews').orderBy('createdAt', 'desc').onSnapshot(snap => {
+                    reviewsCache = [];
+                    snap.forEach(doc => {
+                        reviewsCache.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderReviews();
+                    renderAdminReviews();
+                    updateBadges();
+                    updatePendingReviewsCount();
+                }, err => console.error('Error loading reviews:', err));
+            }
+
+            function renderReviews() {
+                const reviews = reviewsCache.filter(r => r.status === 'approved');
+                const container = document.getElementById('reviewsList');
+                if (!reviews.length) {
+                    container.innerHTML =
+                        `<div class="empty-state"><span class="icon">📭</span>No approved reviews yet.</div>`;
+                    return;
+                }
+                let html = '';
+                reviews.forEach(r => {
+                    const date = r.createdAt ? new Date(r.createdAt.seconds * 1000).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    }) : '';
+                    html += `<div class="review-item">
+                    <div class="review-header"><span class="reviewer-name">${escHtml(r.name)}</span></div>
+                    <div class="review-text">${escHtml(r.message)}</div>
+                    <div class="review-date">${date}</div>
+                </div>`;
+                });
+                container.innerHTML = html;
+            }
+
+            function renderAdminReviews() {
+                const container = document.getElementById('adminReviewsList');
+                if (!reviewsCache.length) {
+                    container.innerHTML = `<div class="empty-state" style="padding:12px 0;">No reviews.</div>`;
+                    return;
+                }
+                let html = '';
+                reviewsCache.forEach(r => {
+                    const statusClass = r.status === 'approved' ? 'tag-approved' : r.status === 'rejected' ?
+                        'tag-rejected' : 'tag-pending';
+                    const date = r.createdAt ? new Date(r.createdAt.seconds * 1000).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    }) : '';
+                    html += `<div class="review-item" style="padding:10px 14px; margin-bottom:8px;">
+                    <div class="review-header"><span class="reviewer-name">${escHtml(r.name)}</span>
+                    <span><span class="tag ${statusClass}">${r.status || 'pending'}</span></span></div>
+                    <div class="review-text" style="font-size:13px;">${escHtml(r.message)}</div>
+                    <div class="review-date">${date}</div>
+                    <div class="review-actions">
+                        ${r.status !== 'approved' ? `<button class="btn btn-sm btn-success" onclick="approveReview('${r.id}')">Approve</button>` : ''}
+                        ${r.status !== 'rejected' ? `<button class="btn btn-sm btn-warning" onclick="rejectReview('${r.id}')">Reject</button>` : ''}
+                        <button class="btn btn-sm btn-primary" onclick="editReview('${r.id}')">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteReview('${r.id}')">Delete</button>
+                    </div>
+                </div>`;
+                });
+                container.innerHTML = html;
+                updateBadges();
+                updatePendingReviewsCount();
+            }
+
+            function submitReview(e) {
+                e.preventDefault();
+                const name = document.getElementById('reviewName').value.trim();
+                const message = document.getElementById('reviewText').value.trim();
+                const statusEl = document.getElementById('reviewSubmitStatus');
+                if (!name || !message) {
+                    showToast('Please fill all fields.', 'error');
+                    return;
+                }
+                db.collection('reviews').add({
+                    name: name,
+                    message: message,
+                    status: 'pending',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    document.getElementById('reviewForm').reset();
+                    statusEl.style.display = 'block';
+                    statusEl.style.color = '#2e7d32';
+                    statusEl.textContent = 'Submitted Successfully! Your review is awaiting approval.';
+                    showToast('Review submitted! Awaiting approval.', 'success');
+                    setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+                }).catch(err => { showToast('Error submitting review.', 'error'); });
+            }
+
+            function approveReview(id) {
+                db.collection('reviews').doc(id).update({ status: 'approved' })
+                    .then(() => { showToast('Review approved and published.', 'success'); })
+                    .catch(err => showToast('Error approving review.', 'error'));
+            }
+
+            function rejectReview(id) {
+                db.collection('reviews').doc(id).update({ status: 'rejected' })
+                    .then(() => { showToast('Review rejected.', 'info'); })
+                    .catch(err => showToast('Error rejecting review.', 'error'));
+            }
+
+            function editReview(id) {
+                const newMsg = prompt('Edit the review message:');
+                if (newMsg === null) return;
+                const trimmed = newMsg.trim();
+                if (!trimmed) { showToast('Message cannot be empty.', 'error'); return; }
+                db.collection('reviews').doc(id).update({ message: trimmed })
+                    .then(() => { showToast('Review updated.', 'success'); })
+                    .catch(err => showToast('Error updating review.', 'error'));
+            }
+
+            function deleteReview(id) {
+                if (!confirm('Delete this review?')) return;
+                db.collection('reviews').doc(id).delete()
+                    .then(() => { showToast('Review deleted.', 'info'); })
+                    .catch(err => showToast('Error deleting review.', 'error'));
+            }
+
+            // =============================================================
+            //  CONTACT MESSAGES (Firestore with onSnapshot) – unchanged
+            // =============================================================
+            let messagesCache = [];
+
+            function loadMessagesFromFirestore() {
+                db.collection('contactMessages').orderBy('createdAt', 'desc').onSnapshot(snap => {
+                    messagesCache = [];
+                    snap.forEach(doc => {
+                        messagesCache.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderAdminMessages();
+                }, err => console.error('Error loading messages:', err));
+            }
+
+            function renderAdminMessages() {
+                const container = document.getElementById('adminMessagesList');
+                if (!messagesCache.length) {
+                    container.innerHTML = `<div class="empty-state" style="padding:12px 0;">No messages yet.</div>`;
+                    return;
+                }
+                let html = '';
+                messagesCache.forEach(m => {
+                    const statusClass = m.status === 'read' ? 'tag-read' : 'tag-unread';
+                    const date = m.createdAt ? new Date(m.createdAt.seconds * 1000).toLocaleString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    }) : '';
+                    html += `<div class="message-item" style="padding:10px 14px; margin-bottom:8px;">
+                    <div class="msg-header"><span class="sender-name">${escHtml(m.name)}</span>
+                    <span><span class="tag ${statusClass}">${m.status || 'unread'}</span></span></div>
+                    <div style="font-size:13px; color:var(--text-dark);"><strong>Email:</strong> ${escHtml(m.email)} &nbsp;|&nbsp; <strong>Subject:</strong> ${escHtml(m.subject)}</div>
+                    <div class="msg-text" style="font-size:13px;">${escHtml(m.message)}</div>
+                    <div class="msg-date">${date}</div>
+                    <div class="msg-actions">
+                        ${m.status !== 'read' ? `<button class="btn btn-sm btn-success" onclick="markMessageRead('${m.id}')">Mark Read</button>` : ''}
+                        <button class="btn btn-sm btn-danger" onclick="deleteMessage('${m.id}')">Delete</button>
+                    </div>
+                </div>`;
+                });
+                container.innerHTML = html;
+            }
+
+            function sendMessage(e) {
+                e.preventDefault();
+                const name = document.getElementById('contactName');
+                const email = document.getElementById('contactEmail');
+                const subject = document.getElementById('contactSubject');
+                const message = document.getElementById('contactMessage');
+                const sendBtn = document.getElementById('sendBtn');
+                const btnText = document.getElementById('btnText');
+                const btnLoader = document.getElementById('btnLoader');
+                const statusDiv = document.getElementById('formStatus');
+
+                document.querySelectorAll('#contactForm .form-group').forEach(g => g.classList.remove('error'));
+                statusDiv.className = 'form-status';
+                statusDiv.style.display = 'none';
+
+                let isValid = true;
+                if (!name.value.trim()) { document.getElementById('nameGroup').classList.add('error');
+                    isValid = false; }
+                if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { document
+                        .getElementById('emailGroup').classList.add('error');
+                    isValid = false; }
+                if (!subject.value.trim()) { document.getElementById('subjectGroup').classList.add('error');
+                    isValid = false; }
+                if (!message.value.trim()) { document.getElementById('messageGroup').classList.add('error');
+                    isValid = false; }
+
+                if (!isValid) {
+                    showToast('Please fix the highlighted fields.', 'error');
+                    return;
+                }
+
+                sendBtn.disabled = true;
+                btnText.style.display = 'none';
+                btnLoader.style.display = 'inline';
+
+                db.collection('contactMessages').add({
+                    name: name.value.trim(),
+                    email: email.value.trim(),
+                    subject: subject.value.trim(),
+                    message: message.value.trim(),
+                    status: 'unread',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    statusDiv.className = 'form-status success';
+                    statusDiv.style.display = 'block';
+                    statusDiv.innerHTML = 'Your message was sent successfully! I\'ll get back to you soon.';
+                    document.getElementById('contactForm').reset();
+                    showToast('Message sent successfully!', 'success');
+                    sendBtn.disabled = false;
+                    btnText.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                }).catch(err => {
+                    showToast('Error sending message.', 'error');
+                    sendBtn.disabled = false;
+                    btnText.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                });
+            }
+
+            function markMessageRead(id) {
+                db.collection('contactMessages').doc(id).update({ status: 'read' })
+                    .then(() => { showToast('Marked as read.', 'success'); })
+                    .catch(err => showToast('Error marking as read.', 'error'));
+            }
+
+            function deleteMessage(id) {
+                if (!confirm('Delete this message?')) return;
+                db.collection('contactMessages').doc(id).delete()
+                    .then(() => { showToast('Message deleted.', 'info'); })
+                    .catch(err => showToast('Error deleting message.', 'error'));
+            }
+
+            // =============================================================
+            //  PDF MANAGER — FIRESTORE (unchanged)
+            // =============================================================
+
+            const PDF_DOC_ID = 'pdfSlots';
+
+            function getDefaultSlots() {
+                const slots = [];
+                for (let i = 1; i <= TOTAL_SLOTS; i++) {
+                    slots.push({
+                        id: i,
+                        chapter: 'Chapter ' + i,
+                        topic: 'Topic ' + i,
+                        link: '',
+                        visibility: 'Only Me',
+                        accessType: 'Everyone'
+                    });
+                }
+                return slots;
+            }
+
+            function loadPdfSlots() {
+                return db.collection('pdfSettings').doc(PDF_DOC_ID).get()
+                    .then(doc => {
+                        if (doc.exists) {
+                            const data = doc.data();
+                            if (data.slots && data.slots.length === TOTAL_SLOTS) {
+                                pdfSlotsData = data.slots;
+                            } else {
+                                pdfSlotsData = getDefaultSlots();
+                                savePdfSlotsToFirestore();
+                            }
+                        } else {
+                            pdfSlotsData = getDefaultSlots();
+                            savePdfSlotsToFirestore();
+                        }
+                        return pdfSlotsData;
+                    })
+                    .catch(err => {
+                        console.error('Error loading PDF slots:', err);
+                        pdfSlotsData = getDefaultSlots();
+                        return pdfSlotsData;
+                    });
+            }
+
+            function savePdfSlotsToFirestore() {
+                return db.collection('pdfSettings').doc(PDF_DOC_ID).set({
+                    slots: pdfSlotsData,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).catch(err => {
+                    console.error('Error saving PDF slots:', err);
+                    showToast('Error saving PDF slots: ' + err.message, 'error');
+                });
+            }
+
+            function saveSingleSlot(slotId, field, value) {
+                const slot = pdfSlotsData.find(s => s.id === slotId);
+                if (!slot) return Promise.reject('Slot not found');
+                if (field === 'chapter') slot.chapter = value;
+                else if (field === 'topic') slot.topic = value;
+                else if (field === 'link') slot.link = value;
+                else if (field === 'visibility') slot.visibility = value;
+                else if (field === 'accessType') slot.accessType = value;
+                return savePdfSlotsToFirestore();
+            }
+
+            // =============================================================
+            //  DEVICE ACCESS MAP (REAL-TIME LISTENER) – unchanged
+            // =============================================================
+            let deviceAccessMap = {};
+            let accessListenerUnsubscribe = null;
+
+            function initDeviceAccessListener() {
+                const deviceId = getDeviceId();
+                if (accessListenerUnsubscribe) {
+                    accessListenerUnsubscribe();
+                    accessListenerUnsubscribe = null;
+                }
+                accessListenerUnsubscribe = db.collection('pdfAccessRequests')
+                    .where('deviceId', '==', deviceId)
+                    .onSnapshot(snapshot => {
+                        deviceAccessMap = {};
+                        snapshot.forEach(doc => {
+                            const data = doc.data();
+                            const pdfId = data.pdfId;
+                            const status = data.status;
+                            deviceAccessMap[pdfId] = status;
+                        });
+                        if (document.getElementById('studyhelp').classList.contains('active-section')) {
+                            renderStudyHelpPublic();
+                        }
+                    }, err => {
+                        console.error('Error in access listener:', err);
+                    });
+            }
+
+            // =============================================================
+            //  PUBLIC STUDY HELP – unchanged
+            // =============================================================
+            async function renderStudyHelpPublic() {
+                const container = document.getElementById('studyHelpPublic');
+                container.innerHTML = '<div class="empty-state"><span class="icon">📖</span>Loading study materials...</div>';
+
+                try {
+                    const slots = await loadPdfSlots();
+                    const visibleSlots = slots.filter(s =>
+                        s.visibility === 'Everyone' &&
+                        s.link && s.link.trim() !== ''
+                    );
+
+                    if (visibleSlots.length === 0) {
+                        container.innerHTML =
+                            `<div class="empty-state"><span class="icon">📖</span>No study materials available. Please check back later.</div>`;
+                        return;
+                    }
+
+                    const deviceId = getDeviceId();
+                    let html = `<div class="subject-card">
+                    <div class="subject-header"><span class="subject-title">📘 Study Materials</span></div>
+                    <div class="chapter-list">`;
+
+                    for (const s of visibleSlots) {
+                        const isPrivate = s.accessType === 'Private';
+                        const accessTag = isPrivate ?
+                            '<span class="access-tag private-tag">🔒 Private</span>' :
+                            '<span class="access-tag public-tag">🌐 Everyone</span>';
+
+                        let isApproved = false;
+                        if (isPrivate) {
+                            const status = deviceAccessMap[s.id] || null;
+                            isApproved = (status === 'approved');
+                        }
+
+                        let lockedClass = '';
+                        let buttonHtml = '';
+
+                        if (isPrivate) {
+                            if (isApproved) {
+                                buttonHtml =
+                                    `<button class="drive-link-btn" onclick="handleOpenPDF(${s.id}, '${escHtml(s.link)}')">Open PDF</button>`;
+                            } else {
+                                lockedClass = 'locked';
+                                buttonHtml =
+                                    `<button class="access-btn" onclick="openAccessModal(${s.id}, '${escHtml(s.chapter)} - ${escHtml(s.topic)}')">Access</button>`;
+                            }
+                        } else {
+                            buttonHtml =
+                                `<button class="drive-link-btn" onclick="handleOpenPDF(${s.id}, '${escHtml(s.link)}')">Open PDF</button>`;
+                        }
+
+                        html += `<div class="chapter-item ${lockedClass}" data-slot-id="${s.id}">
+                        <div class="chapter-info">
+                            <div class="chapter-name">${escHtml(s.chapter)} - ${escHtml(s.topic)} ${accessTag}</div>
+                            <div class="chapter-desc">IIT Note – ${escHtml(s.chapter)}</div>
+                        </div>
+                        <div>${buttonHtml}</div>
+                    </div>`;
+                    }
+
+                    html += `</div></div>`;
+                    container.innerHTML = html;
+
+                } catch (err) {
+                    console.error('Error rendering study help:', err);
+                    container.innerHTML =
+                        `<div class="error-box">Error loading study materials. Please try again later.</div>`;
+                }
+            }
+
+            function handleOpenPDF(slotId, link) {
+                if (link && link.trim() !== '') {
+                    window.open(link, '_blank');
+                } else {
+                    showToast('No PDF link available for this slot.', 'error');
+                }
+            }
+
+            function openAccessModal(pdfId, pdfTitle) {
+                document.getElementById('accessPdfId').value = pdfId;
+                document.getElementById('accessPdfTitle').value = pdfTitle;
+                document.getElementById('accessModalTitle').textContent = 'Request Access: ' + pdfTitle;
+                document.getElementById('accessModalDesc').textContent =
+                    'This PDF is private. Please provide your details to request access.';
+                document.getElementById('accessForm').reset();
+                document.getElementById('accessStatus').className = 'request-status';
+                document.getElementById('accessStatus').style.display = 'none';
+                document.getElementById('accessSubmitBtn').disabled = true;
+                document.getElementById('accessBtnText').style.display = 'inline';
+                document.getElementById('accessBtnLoader').style.display = 'none';
+                const storedEmail = localStorage.getItem('studyAccessEmail');
+                if (storedEmail) {
+                    document.getElementById('accessEmail').value = storedEmail;
+                }
+                document.getElementById('accessModal').classList.add('active');
+                document.getElementById('accessConsent').addEventListener('change', function() {
+                    document.getElementById('accessSubmitBtn').disabled = !this.checked;
+                });
+            }
+
+            function closeAccessModal() {
+                document.getElementById('accessModal').classList.remove('active');
+            }
+
+            async function submitAccessRequest(e) {
+                e.preventDefault();
+                const pdfId = parseInt(document.getElementById('accessPdfId').value);
+                const pdfTitle = document.getElementById('accessPdfTitle').value;
+                const fullName = document.getElementById('accessName').value.trim();
+                const gmail = document.getElementById('accessEmail').value.trim();
+                const consent = document.getElementById('accessConsent').checked;
+                const statusEl = document.getElementById('accessStatus');
+
+                if (!fullName || !gmail) {
+                    statusEl.className = 'request-status error';
+                    statusEl.style.display = 'block';
+                    statusEl.textContent = 'Please fill in both fields.';
+                    return;
+                }
+                if (!consent) {
+                    statusEl.className = 'request-status error';
+                    statusEl.style.display = 'block';
+                    statusEl.textContent = 'You must agree to the terms.';
+                    return;
+                }
+
+                localStorage.setItem('studyAccessEmail', gmail);
+
+                const deviceId = getDeviceId();
+                const ip = await getVisitorIP();
+                const browser = getBrowserInfo();
+
+                try {
+                    const existing = await db.collection('pdfAccessRequests')
+                        .where('deviceId', '==', deviceId)
+                        .where('pdfId', '==', pdfId)
+                        .where('status', 'in', ['pending', 'approved'])
+                        .limit(1)
+                        .get();
+
+                    if (!existing.empty) {
+                        const data = existing.docs[0].data();
+                        if (data.status === 'pending') {
+                            statusEl.className = 'request-status error';
+                            statusEl.style.display = 'block';
+                            statusEl.textContent = 'You already have a pending request for this PDF.';
+                            return;
+                        } else if (data.status === 'approved') {
+                            statusEl.className = 'request-status success';
+                            statusEl.style.display = 'block';
+                            statusEl.textContent = 'You already have access to this PDF.';
+                            setTimeout(() => closeAccessModal(), 2000);
+                            renderStudyHelpPublic();
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.error('Error checking existing request:', err);
+                }
+
+                const submitBtn = document.getElementById('accessSubmitBtn');
+                const btnText = document.getElementById('accessBtnText');
+                const btnLoader = document.getElementById('accessBtnLoader');
+                submitBtn.disabled = true;
+                btnText.style.display = 'none';
+                btnLoader.style.display = 'inline';
+
+                try {
+                    await db.collection('pdfAccessRequests').add({
+                        pdfId: pdfId,
+                        pdfTitle: pdfTitle,
+                        fullName: fullName,
+                        gmail: gmail,
+                        deviceId: deviceId,
+                        ipAddress: ip,
+                        browser: browser,
+                        status: 'pending',
+                        requestedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+
+                    statusEl.className = 'request-status success';
+                    statusEl.style.display = 'block';
+                    statusEl.textContent = '✅ Request submitted! Please wait for admin approval.';
+                    showToast('Access request submitted.', 'success');
+                    submitBtn.disabled = false;
+                    btnText.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                    setTimeout(() => closeAccessModal(), 3000);
+                } catch (err) {
+                    console.error('Error submitting request:', err);
+                    statusEl.className = 'request-status error';
+                    statusEl.style.display = 'block';
+                    statusEl.textContent = '❌ Error submitting request. Please try again.';
+                    showToast('Error submitting request.', 'error');
+                    submitBtn.disabled = false;
+                    btnText.style.display = 'inline';
+                    btnLoader.style.display = 'none';
+                }
+            }
+
+            // =============================================================
+            //  ADMIN ACCESS REQUESTS – unchanged
+            // =============================================================
+            function renderAdminAccessRequests() {
+                const container = document.getElementById('adminAccessRequestsList');
+                container.innerHTML = '<div class="empty-state" style="padding:12px 0;">Loading requests...</div>';
+
+                db.collection('pdfAccessRequests')
+                    .orderBy('requestedAt', 'desc')
+                    .onSnapshot(snapshot => {
+                        if (snapshot.empty) {
+                            container.innerHTML =
+                                `<div class="empty-state" style="padding:12px 0;">No access requests yet.</div>`;
+                            return;
+                        }
+                        let html = '';
+                        snapshot.forEach(doc => {
+                            const d = doc.data();
+                            const id = doc.id;
+                            const statusClass = d.status === 'approved' ? 'tag-approved' : d.status === 'rejected' ?
+                                'tag-rejected' : 'tag-pending';
+                            const date = d.requestedAt ? d.requestedAt.toDate().toLocaleString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            }) : 'N/A';
+
+                            html += `<div class="access-request-item">
+                            <div class="req-header">
+                                <span class="req-name">${escHtml(d.fullName || 'N/A')}</span>
+                                <span><span class="tag ${statusClass}">${d.status || 'pending'}</span></span>
+                            </div>
+                            <div class="req-details"><strong>PDF:</strong> ${escHtml(d.pdfTitle || 'N/A')} (ID: ${d.pdfId})</div>
+                            <div class="req-details"><strong>Email:</strong> ${escHtml(d.gmail || 'N/A')}</div>
+                            <div class="req-details"><strong>Device:</strong> ${escHtml(d.deviceId || 'N/A')}</div>
+                            <div class="req-details"><strong>IP:</strong> ${escHtml(d.ipAddress || 'unknown')}</div>
+                            <div class="req-details"><strong>Browser:</strong> ${escHtml(d.browser || 'unknown')}</div>
+                            <div class="req-details"><strong>Requested:</strong> ${date}</div>
+                            <div class="req-actions">
+                                ${d.status !== 'approved' ? `<button class="btn btn-sm btn-success" onclick="approvePdfAccess('${id}')">Approve</button>` : ''}
+                                ${d.status !== 'rejected' ? `<button class="btn btn-sm btn-warning" onclick="rejectPdfAccess('${id}')">Reject</button>` : ''}
+                                <button class="btn btn-sm btn-danger" onclick="deletePdfAccess('${id}')">Delete</button>
+                            </div>
+                        </div>`;
+                        });
+                        container.innerHTML = html;
+                    }, err => {
+                        console.error('Error loading access requests:', err);
+                        container.innerHTML =
+                            `<div class="empty-state" style="padding:12px 0;">Error loading requests. Check console.</div>`;
+                    });
+            }
+
+            function approvePdfAccess(requestId) {
+                db.collection('pdfAccessRequests').doc(requestId).update({
+                        status: 'approved',
+                        approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        approvedBy: 'Admin'
+                    })
+                    .then(() => {
+                        showToast('✅ Access approved.', 'success');
+                        renderAdminAccessRequests();
+                    })
+                    .catch(err => {
+                        console.error('Error approving request:', err);
+                        showToast('Error approving request.', 'error');
+                    });
+            }
+
+            function rejectPdfAccess(requestId) {
+                db.collection('pdfAccessRequests').doc(requestId).update({
+                        status: 'rejected'
+                    })
+                    .then(() => {
+                        showToast('Access rejected.', 'info');
+                        renderAdminAccessRequests();
+                    })
+                    .catch(err => {
+                        console.error('Error rejecting request:', err);
+                        showToast('Error rejecting request.', 'error');
+                    });
+            }
+
+            function deletePdfAccess(id) {
+                if (!confirm('Delete this access request?')) return;
+                db.collection('pdfAccessRequests').doc(id).delete()
+                    .then(() => {
+                        showToast('Request deleted.', 'info');
+                        renderAdminAccessRequests();
+                    })
+                    .catch(err => {
+                        console.error('Error deleting request:', err);
+                        showToast('Error deleting request.', 'error');
+                    });
+            }
+
+            // =============================================================
+            //  ADMIN STUDY MATERIALS – unchanged
+            // =============================================================
+
+            function renderAdminMaterials() {
+                const container = document.getElementById('adminMaterialsList');
+
+                loadPdfSlots().then(slots => {
+                    let html = `
+                    <div class="pdf-admin-note">
+                        <strong>📝 PDF Manager — 20 Fixed Slots</strong><br />
+                        You can edit the <strong>Chapter</strong>, <strong>Topic</strong>, <strong>Google Drive Link</strong>,
+                        <strong>Visibility</strong> (Only Me / Everyone), and <strong>Access Type</strong> (Private / Everyone) for each slot.
+                        <br /><br />
+                        <strong>Visibility:</strong> "Everyone" shows the PDF on the public site. "Only Me" hides it.<br />
+                        <strong>Access Type:</strong> "Everyone" allows anyone to open. "Private" requires access request.
+                    </div>
+                    <div class="pdf-slots-container">
+                `;
+
+                    slots.forEach(slot => {
+                        const visOptions = ['Only Me', 'Everyone'];
+                        const accessOptions = ['Private', 'Everyone'];
+
+                        html += `
+                        <div class="pdf-slot-row" id="slot-row-${slot.id}">
+                            <span class="slot-id">#${slot.id}</span>
+                            <div class="slot-field">
+                                <span class="slot-label">Chapter</span>
+                                <input type="text" id="slot-chapter-${slot.id}" value="${escHtml(slot.chapter)}" placeholder="Chapter name" />
+                            </div>
+                            <div class="slot-field">
+                                <span class="slot-label">Topic</span>
+                                <input type="text" id="slot-topic-${slot.id}" value="${escHtml(slot.topic)}" placeholder="Topic" />
+                            </div>
+                            <div class="slot-field" style="min-width:180px;">
+                                <span class="slot-label">Drive Link</span>
+                                <input type="text" id="slot-link-${slot.id}" value="${escHtml(slot.link)}" placeholder="https://drive.google.com/..." />
+                            </div>
+                            <div class="slot-field" style="min-width:100px;">
+                                <span class="slot-label">Visibility</span>
+                                <select id="slot-vis-${slot.id}">
+                                    ${visOptions.map(v => `<option value="${v}" ${slot.visibility === v ? 'selected' : ''}>${v}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="slot-field" style="min-width:100px;">
+                                <span class="slot-label">Access</span>
+                                <select id="slot-access-${slot.id}">
+                                    ${accessOptions.map(a => `<option value="${a}" ${slot.accessType === a ? 'selected' : ''}>${a}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="slot-actions">
+                                <button class="btn btn-sm btn-primary" onclick="saveSlot(${slot.id})">Save</button>
+                            </div>
+                            <span class="slot-status ${slot.visibility === 'Everyone' ? 'everyone' : 'onlyme'}">${slot.visibility}</span>
+                            <span class="slot-status ${slot.accessType === 'Everyone' ? 'public' : 'private'}">${slot.accessType}</span>
+                            <div id="save-success-${slot.id}" class="save-success">✅ Saved successfully!</div>
+                        </div>
+                    `;
+                    });
+
+                    html += `</div>`;
+                    container.innerHTML = html;
+                }).catch(err => {
+                    console.error('Error loading slots for admin:', err);
+                    container.innerHTML =
+                        `<div class="error-box">Error loading PDF slots. Please refresh and try again.</div>`;
+                });
+            }
+
+            function saveSlot(slotId) {
+                const chapter = document.getElementById(`slot-chapter-${slotId}`).value.trim();
+                const topic = document.getElementById(`slot-topic-${slotId}`).value.trim();
+                const link = document.getElementById(`slot-link-${slotId}`).value.trim();
+                const visibility = document.getElementById(`slot-vis-${slotId}`).value;
+                const accessType = document.getElementById(`slot-access-${slotId}`).value;
+
+                if (!chapter) {
+                    showToast('Chapter name cannot be empty.', 'error');
+                    return;
+                }
+                if (!topic) {
+                    showToast('Topic cannot be empty.', 'error');
+                    return;
+                }
+
+                const slot = pdfSlotsData.find(s => s.id === slotId);
+                if (!slot) {
+                    showToast('Slot not found.', 'error');
+                    return;
+                }
+
+                slot.chapter = chapter;
+                slot.topic = topic;
+                slot.link = link;
+                slot.visibility = visibility;
+                slot.accessType = accessType;
+
+                savePdfSlotsToFirestore().then(() => {
+                    const successEl = document.getElementById(`save-success-${slotId}`);
+                    if (successEl) {
+                        successEl.classList.add('show');
+                        setTimeout(() => {
+                            successEl.classList.remove('show');
+                        }, 3000);
+                    }
+                    showToast(`✅ Slot #${slotId} saved successfully!`, 'success');
+                    if (document.getElementById('studyhelp').classList.contains('active-section')) {
+                        renderStudyHelpPublic();
+                    }
+                }).catch(err => {
+                    showToast('Error saving slot: ' + err.message, 'error');
+                });
+            }
+
+            // =============================================================
+            //  BADGE COUNTS & STATS – unchanged
+            // =============================================================
+            function updateBadges() {
+                const pending = reviewsCache.filter(r => r.status === 'pending').length;
+                document.getElementById('reviewBadge').textContent = pending || '0';
+            }
+
+            function updatePendingReviewsCount() {
+                const pending = reviewsCache.filter(r => r.status === 'pending').length;
+                document.getElementById('statPendingReviews').textContent = pending || '0';
+            }
+
+            // =============================================================
+            //  VISITOR COUNTER – unchanged
+            // =============================================================
+            function trackVisitor() {
+                const today = new Date().toISOString().split('T')[0];
+                const statsRef = db.collection('visitorStats').doc('stats');
+
+                statsRef.get().then(doc => {
+                    if (!doc.exists) {
+                        statsRef.set({
+                            totalVisitors: 1,
+                            todayVisitors: 1,
+                            pageViews: 1,
+                            lastDate: today,
+                            todayDate: today
+                        });
+                        return;
+                    }
+                    const data = doc.data();
+                    let total = data.totalVisitors || 0;
+                    let todayCount = data.todayVisitors || 0;
+                    let pageViews = data.pageViews || 0;
+                    let todayDate = data.todayDate || today;
+
+                    if (todayDate !== today) {
+                        todayCount = 0;
+                        todayDate = today;
+                    }
+
+                    const visitorKey = `visitor_${today}_${navigator.userAgent.replace(/[^a-zA-Z0-9]/g, '')}`;
+                    const isUnique = !localStorage.getItem(visitorKey);
+                    if (isUnique) {
+                        total += 1;
+                        todayCount += 1;
+                        localStorage.setItem(visitorKey, 'true');
+                    }
+                    pageViews += 1;
+
+                    statsRef.set({
+                        totalVisitors: total,
+                        todayVisitors: todayCount,
+                        pageViews: pageViews,
+                        lastDate: today,
+                        todayDate: todayDate
+                    });
+                }).catch(err => console.error('Visitor tracking error:', err));
+                updateDashboardStats();
+            }
+
+            function updateDashboardStats() {
+                db.collection('visitorStats').doc('stats').get()
+                    .then(doc => {
+                        if (doc.exists) {
+                            const data = doc.data();
+                            document.getElementById('statToday').textContent = data.todayVisitors || 0;
+                            document.getElementById('statTotal').textContent = data.totalVisitors || 0;
+                            document.getElementById('statPageviews').textContent = data.pageViews || 0;
+                        }
+                        updatePendingReviewsCount();
+                    })
+                    .catch(err => console.error('Error updating dashboard stats:', err));
+            }
+
+            // =============================================================
+            //  ADMIN TABS – unchanged
+            // =============================================================
+            function switchAdminTab(tabId, btn) {
+                document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active-tab-content'));
+                document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active-tab'));
+                document.getElementById(tabId).classList.add('active-tab-content');
+                btn.classList.add('active-tab');
+                if (tabId === 'tab-reviews') renderAdminReviews();
+                if (tabId === 'tab-messages') renderAdminMessages();
+                if (tabId === 'tab-access') renderAdminAccessRequests();
+                if (tabId === 'tab-materials') renderAdminMaterials();
+            }
+
+            // =============================================================
+            //  UTILITY – unchanged
+            // =============================================================
+            function escHtml(str) {
+                if (!str) return '';
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // =============================================================
+            //  INIT
+            // =============================================================
+            async function init() {
+                // Load site content from Firestore (replaces localStorage)
+                await loadSiteContentFromFirestore();
+
+                loadReviewsFromFirestore();
+                loadMessagesFromFirestore();
+
+                try {
+                    await loadPdfSlots();
+                } catch (e) {
+                    console.error('Error loading PDF slots:', e);
+                }
+
+                initDeviceAccessListener();
+
+                renderStudyHelpPublic();
+                renderAdminAccessRequests();
+                renderAdminMaterials();
+
+                updateBadges();
+                updateDashboardStats();
+
+                const savedSection = getSavedSection();
+                const sectionExists = document.getElementById(savedSection) !== null;
+                const targetSection = sectionExists ? savedSection : 'home';
+                showSection(targetSection);
+
+                trackVisitor();
+                setInterval(updateBadges, 30000);
+                setInterval(updateDashboardStats, 60000);
+                updateFooterISTClock();
+                if (!isAdmin) { disableAdminMode(); }
+
+                const storedEmail = localStorage.getItem('studyAccessEmail');
+                if (storedEmail) {
+                    document.getElementById('accessEmail').value = storedEmail;
+                }
+
+                document.getElementById('accessModal').addEventListener('click', function(e) {
+                    if (e.target === this) closeAccessModal();
+                });
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') closeAccessModal();
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', init);
+        </script>
+
+        <!-- ===== THREE.JS MOLECULE – Complex Organic Molecule (transparent background) ===== -->
+        <script type="module">
+            import * as THREE from 'three';
+            import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            // 1. MOLECULE DEFINITION
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const elements = {
+                C: { color: 0x606060, radius: 0.45 },
+                H: { color: 0xf0f0f0, radius: 0.28 },
+                O: { color: 0xff3b3b, radius: 0.40 },
+                N: { color: 0x3050f8, radius: 0.42 },
+                S: { color: 0xf0c040, radius: 0.48 },
+            };
+
+            // Atoms: [id, element, x, y, z]
+            const atomsData = [
+                // ─── RING A (6-membered) ───
+                [1, 'C', 0.0, 0.0, 0.0],
+                [2, 'C', 1.2, 0.0, 0.4],
+                [3, 'C', 2.0, 0.8, -0.2],
+                [4, 'C', 1.6, 1.6, -1.0],
+                [5, 'C', 0.4, 1.6, -1.4],
+                [6, 'C', -0.4, 0.8, -0.8],
+                // ─── RING B (6-membered, fused to A) ───
+                [7, 'C', 1.6, 1.6, -1.0],
+                [8, 'C', 2.4, 2.4, -1.6],
+                [9, 'C', 2.0, 3.2, -2.4],
+                [10, 'C', 0.8, 3.2, -2.8],
+                [11, 'C', 0.0, 2.4, -2.2],
+                [12, 'C', 0.4, 1.6, -1.4],
+                // ─── RING C (6-membered, fused to B) ───
+                [13, 'C', 2.0, 3.2, -2.4],
+                [14, 'C', 2.8, 4.0, -3.0],
+                [15, 'C', 3.2, 4.8, -2.2],
+                [16, 'C', 2.8, 4.8, -1.0],
+                [17, 'C', 2.0, 4.0, -0.4],
+                [18, 'C', 1.6, 3.2, -1.2],
+                // ─── RING D (5-membered, fused to C) ───
+                [19, 'C', 2.8, 4.8, -1.0],
+                [20, 'C', 3.6, 5.6, -0.4],
+                [21, 'C', 3.0, 6.4, 0.4],
+                [22, 'C', 1.8, 6.0, 0.0],
+                [23, 'C', 2.0, 5.0, -0.8],
+                // ─── SUBSTITUENTS ───
+                [24, 'O', -1.0, -0.6, 0.6],
+                [25, 'H', -1.6, -0.2, 0.2],
+                [26, 'O', 3.0, 3.8, -3.2],
+                [27, 'N', 4.2, 5.6, -2.6],
+                [28, 'H', 4.6, 6.0, -2.0],
+                [29, 'H', 4.4, 5.2, -3.2],
+                [30, 'C', 3.8, 7.4, 1.0],
+                [31, 'H', 4.4, 7.0, 1.6],
+                [32, 'H', 4.4, 8.0, 0.4],
+                [33, 'H', 3.2, 7.8, 1.6],
+                [34, 'O', 1.0, 5.4, 0.6],
+                [35, 'H', 0.6, 5.8, 0.0],
+                // ─── BRIDGE ───
+                [36, 'C', -0.8, -0.8, -0.8],
+                [37, 'C', -1.6, -1.6, -0.4],
+                [38, 'C', -2.8, -1.6, -1.0],
+                [39, 'C', -3.6, -2.4, -0.6],
+                [40, 'O', -4.8, -2.4, -1.2],
+                [41, 'C', -5.6, -3.2, -0.8],
+                [42, 'N', -6.8, -3.2, -1.4],
+                [43, 'H', -7.2, -3.6, -0.8],
+                [44, 'H', -7.2, -2.8, -2.0],
+            ];
+
+            // Bonds: [atom1_id, atom2_id, order]
+            const bondsData = [
+                // Ring A
+                [1, 2, 2],
+                [2, 3, 1],
+                [3, 4, 2],
+                [4, 5, 1],
+                [5, 6, 2],
+                [6, 1, 1],
+                // Ring B
+                [7, 8, 1],
+                [8, 9, 2],
+                [9, 10, 1],
+                [10, 11, 2],
+                [11, 12, 1],
+                [12, 7, 1],
+                // Fused A-B
+                [4, 7, 1],
+                [5, 12, 1],
+                // Ring C
+                [13, 14, 1],
+                [14, 15, 2],
+                [15, 16, 1],
+                [16, 17, 2],
+                [17, 18, 1],
+                [18, 13, 1],
+                // Fused B-C
+                [9, 13, 1],
+                [10, 18, 1],
+                // Ring D
+                [19, 20, 1],
+                [20, 21, 2],
+                [21, 22, 1],
+                [22, 23, 2],
+                [23, 19, 1],
+                // Fused C-D
+                [16, 19, 1],
+                [17, 23, 1],
+                // Substituents
+                [1, 24, 1],
+                [24, 25, 1],
+                [9, 26, 2],
+                [15, 27, 1],
+                [27, 28, 1],
+                [27, 29, 1],
+                [21, 30, 1],
+                [30, 31, 1],
+                [30, 32, 1],
+                [30, 33, 1],
+                [23, 34, 1],
+                [34, 35, 1],
+                // Bridge
+                [1, 36, 1],
+                [36, 37, 2],
+                [37, 38, 1],
+                [38, 39, 2],
+                [39, 40, 1],
+                [40, 41, 1],
+                [41, 42, 2],
+                [42, 43, 1],
+                [42, 44, 1],
+            ];
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            // 2. SCENE SETUP (transparent)
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const container = document.getElementById('molecule-container');
+
+            const scene = new THREE.Scene();
+            // No background – fully transparent
+
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.set(12, 6, 14);
+            camera.lookAt(0, 2, 0);
+
+            const renderer = new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            // Fully transparent clear color
+            renderer.setClearColor(0x000000, 0);
+            container.appendChild(renderer.domElement);
+
+            // ─── Controls ───
+            const controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 1.8;
+            controls.minDistance = 5;
+            controls.maxDistance = 35;
+            controls.target.set(0, 2, 0);
+            controls.update();
+
+            // ─── Lighting ───
+            const ambientLight = new THREE.AmbientLight(0x223355, 0.4);
+            scene.add(ambientLight);
+
+            const mainLight = new THREE.DirectionalLight(0xffeedd, 1.0);
+            mainLight.position.set(8, 15, 10);
+            mainLight.castShadow = true;
+            scene.add(mainLight);
+
+            const fillLight = new THREE.DirectionalLight(0x4488ff, 0.6);
+            fillLight.position.set(-8, 4, -10);
+            scene.add(fillLight);
+
+            const rimLight = new THREE.DirectionalLight(0x88bbff, 0.4);
+            rimLight.position.set(0, -6, 8);
+            scene.add(rimLight);
+
+            const backLight = new THREE.DirectionalLight(0x6666ff, 0.3);
+            backLight.position.set(0, 4, -12);
+            scene.add(backLight);
+
+            // ─── Ground glow (subtle) ───
+            const ringGeo = new THREE.RingGeometry(3.5, 5.0, 64);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: 0x4488ff,
+                transparent: true,
+                opacity: 0.04,
+                side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending,
+            });
+            const glowRing = new THREE.Mesh(ringGeo, ringMat);
+            glowRing.rotation.x = -Math.PI / 2;
+            glowRing.position.y = -1.5;
+            scene.add(glowRing);
+
+            // ─── Atom map ───
+            const atomMap = new Map();
+            const atomMeshes = [];
+
+            // ─── Create atoms ───
+            atomsData.forEach(([id, element, x, y, z]) => {
+                const el = elements[element];
+                const color = el.color;
+                const radius = el.radius;
+
+                const geo = new THREE.SphereGeometry(radius, 32, 32);
+                const mat = new THREE.MeshPhysicalMaterial({
+                    color: color,
+                    metalness: 0.1,
+                    roughness: 0.3,
+                    clearcoat: 0.6,
+                    clearcoatRoughness: 0.3,
+                    emissive: color,
+                    emissiveIntensity: 0.08,
+                    envMapIntensity: 0.6,
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(x, y, z);
+                mesh.castShadow = true;
+                mesh.userData = { id, element, baseColor: color };
+                scene.add(mesh);
+                atomMeshes.push(mesh);
+                atomMap.set(id, mesh);
+
+                // Glow halo
+                const glowGeo = new THREE.SphereGeometry(radius * 1.6, 24, 24);
+                const glowMat = new THREE.MeshBasicMaterial({
+                    color: color,
+                    transparent: true,
+                    opacity: 0.08,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                });
+                const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+                glowMesh.position.set(x, y, z);
+                scene.add(glowMesh);
+                mesh.userData.glowMesh = glowMesh;
+            });
+
+            // ─── Create bonds ───
+            const bondMeshes = [];
+            bondsData.forEach(([id1, id2, order]) => {
+                const mesh1 = atomMap.get(id1);
+                const mesh2 = atomMap.get(id2);
+                if (!mesh1 || !mesh2) return;
+
+                const p1 = mesh1.position;
+                const p2 = mesh2.position;
+                const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+                const dir = new THREE.Vector3().subVectors(p2, p1);
+                const length = dir.length();
+                const radius = order === 2 ? 0.08 : 0.055;
+
+                const geo = new THREE.CylinderGeometry(radius, radius, length, 8, 1);
+                const color = new THREE.Color().lerpColors(
+                    new THREE.Color(mesh1.userData.baseColor),
+                    new THREE.Color(mesh2.userData.baseColor),
+                    0.5
+                );
+                const mat = new THREE.MeshPhysicalMaterial({
+                    color: color,
+                    metalness: 0.2,
+                    roughness: 0.3,
+                    emissive: color,
+                    emissiveIntensity: 0.05,
+                    transparent: true,
+                    opacity: 0.85,
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.copy(mid);
+                mesh.quaternion.setFromUnitVectors(
+                    new THREE.Vector3(0, 1, 0),
+                    dir.clone().normalize()
+                );
+                scene.add(mesh);
+                bondMeshes.push(mesh);
+
+                if (order === 2) {
+                    const offset = new THREE.Vector3()
+                        .crossVectors(dir, new THREE.Vector3(0, 1, 0))
+                        .normalize()
+                        .multiplyScalar(0.18);
+                    const p1off = p1.clone().add(offset);
+                    const p2off = p2.clone().add(offset);
+                    const midOff = new THREE.Vector3().addVectors(p1off, p2off).multiplyScalar(0.5);
+                    const dirOff = new THREE.Vector3().subVectors(p2off, p1off);
+                    const lenOff = dirOff.length();
+                    const geo2 = new THREE.CylinderGeometry(radius * 0.9, radius * 0.9, lenOff, 8, 1);
+                    const mat2 = new THREE.MeshPhysicalMaterial({
+                        color: color,
+                        metalness: 0.2,
+                        roughness: 0.3,
+                        emissive: color,
+                        emissiveIntensity: 0.05,
+                        transparent: true,
+                        opacity: 0.75,
+                    });
+                    const mesh2b = new THREE.Mesh(geo2, mat2);
+                    mesh2b.position.copy(midOff);
+                    mesh2b.quaternion.setFromUnitVectors(
+                        new THREE.Vector3(0, 1, 0),
+                        dirOff.clone().normalize()
+                    );
+                    scene.add(mesh2b);
+                    bondMeshes.push(mesh2b);
+
+                    const offset2 = offset.clone().multiplyScalar(-1);
+                    const p1off2 = p1.clone().add(offset2);
+                    const p2off2 = p2.clone().add(offset2);
+                    const midOff2 = new THREE.Vector3().addVectors(p1off2, p2off2).multiplyScalar(0.5);
+                    const dirOff2 = new THREE.Vector3().subVectors(p2off2, p1off2);
+                    const lenOff2 = dirOff2.length();
+                    const geo3 = new THREE.CylinderGeometry(radius * 0.5, radius * 0.5, lenOff2, 6, 1);
+                    const mat3 = new THREE.MeshPhysicalMaterial({
+                        color: 0x88aaff,
+                        metalness: 0.1,
+                        roughness: 0.4,
+                        transparent: true,
+                        opacity: 0.25,
+                        emissive: 0x4488ff,
+                        emissiveIntensity: 0.1,
+                    });
+                    const mesh3 = new THREE.Mesh(geo3, mat3);
+                    mesh3.position.copy(midOff2);
+                    mesh3.quaternion.setFromUnitVectors(
+                        new THREE.Vector3(0, 1, 0),
+                        dirOff2.clone().normalize()
+                    );
+                    scene.add(mesh3);
+                    bondMeshes.push(mesh3);
+                }
+            });
+
+            // ─── Floating particles (subtle, low opacity) ───
+            const particleCount = 400;
+            const particlePos = new Float32Array(particleCount * 3);
+            const particleSizes = new Float32Array(particleCount);
+            const particleSpeeds = new Float32Array(particleCount);
+            const particleOffsets = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                const r = 2 + Math.random() * 6;
+                particlePos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                particlePos[i * 3 + 1] = 1 + r * Math.cos(phi) * 0.6;
+                particlePos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+                particleSizes[i] = 0.02 + Math.random() * 0.06;
+                particleSpeeds[i] = 0.2 + Math.random() * 0.8;
+                particleOffsets[i * 3] = Math.random() * Math.PI * 2;
+                particleOffsets[i * 3 + 1] = Math.random() * Math.PI * 2;
+                particleOffsets[i * 3 + 2] = Math.random() * Math.PI * 2;
+            }
+            const pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+            pGeo.setAttribute('size', new THREE.BufferAttribute(particleSizes, 1));
+            const pMat = new THREE.PointsMaterial({
+                color: 0x88ccff,
+                size: 0.04,
+                transparent: true,
+                opacity: 0.2,
+                blending: THREE.AdditiveBlending,
+                sizeAttenuation: true,
+            });
+            const particleSystem = new THREE.Points(pGeo, pMat);
+            scene.add(particleSystem);
+            particleSystem.userData = { speeds: particleSpeeds, offsets: particleOffsets };
+
+            // ─── Ambient glow sphere ───
+            const glowSphereGeo = new THREE.SphereGeometry(4.5, 32, 32);
+            const glowSphereMat = new THREE.MeshBasicMaterial({
+                color: 0x4488ff,
+                transparent: true,
+                opacity: 0.015,
+                wireframe: false,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false,
+            });
+            const glowSphere = new THREE.Mesh(glowSphereGeo, glowSphereMat);
+            glowSphere.position.set(0, 2, 0);
+            scene.add(glowSphere);
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            // 3. ANIMATION LOOP
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            const clock = new THREE.Clock();
+
+            function animate() {
+                const t = clock.getElapsedTime();
+
+                controls.update();
+
+                // Pulse atoms
+                atomMeshes.forEach((mesh, i) => {
+                    const pulse = 0.06 + 0.04 * Math.sin(t * 0.6 + i * 0.3);
+                    mesh.material.emissiveIntensity = pulse;
+                    if (mesh.userData.glowMesh) {
+                        const g = mesh.userData.glowMesh;
+                        const scale = 1 + 0.15 * Math.sin(t * 0.5 + i * 0.4);
+                        g.scale.set(scale, scale, scale);
+                        g.material.opacity = 0.04 + 0.05 * Math.sin(t * 0.5 + i * 0.4);
+                    }
+                });
+
+                // Pulse bonds
+                bondMeshes.forEach((mesh, i) => {
+                    if (mesh.material) {
+                        const pulse = 0.04 + 0.03 * Math.sin(t * 0.7 + i * 0.2);
+                        mesh.material.emissiveIntensity = pulse;
+                    }
+                });
+
+                // Animate particles
+                const positions = particleSystem.geometry.attributes.position.array;
+                const speeds = particleSystem.userData.speeds;
+                const offsets = particleSystem.userData.offsets;
+                for (let i = 0; i < particleCount; i++) {
+                    const idx = i * 3;
+                    const theta = t * 0.08 * speeds[i] + offsets[idx];
+                    const phi = t * 0.06 * speeds[i] + offsets[idx + 1];
+                    const r = 2.5 + 0.8 * Math.sin(t * 0.1 * speeds[i] + offsets[idx + 2]);
+                    positions[idx] = r * Math.sin(phi) * Math.cos(theta);
+                    positions[idx + 1] = 2 + 0.7 * Math.cos(phi) + 0.3 * Math.sin(t * 0.2 * speeds[i]);
+                    positions[idx + 2] = r * Math.sin(phi) * Math.sin(theta);
+                }
+                particleSystem.geometry.attributes.position.needsUpdate = true;
+
+                // Pulse glow sphere
+                glowSphere.material.opacity = 0.015 + 0.01 * Math.sin(t * 0.15);
+                glowSphere.scale.setScalar(1 + 0.04 * Math.sin(t * 0.1));
+
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            // 4. RESPONSIVE
+            // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+            function resizeRenderer() {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                if (w === 0 || h === 0) return;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+
+            window.addEventListener('resize', resizeRenderer);
+
+            // Initial resize after a small delay
+            setTimeout(resizeRenderer, 100);
+
+            // Toggle auto-rotate on interaction
+            renderer.domElement.addEventListener('mousedown', () => {
+                controls.autoRotate = false;
+            });
+            renderer.domElement.addEventListener('mouseup', () => {
+                clearTimeout(window._rotTimer);
+                window._rotTimer = setTimeout(() => {
+                    controls.autoRotate = true;
+                }, 4000);
+            });
+            renderer.domElement.addEventListener('touchstart', () => {
+                controls.autoRotate = false;
+            });
+            renderer.domElement.addEventListener('touchend', () => {
+                clearTimeout(window._rotTimer);
+                window._rotTimer = setTimeout(() => {
+                    controls.autoRotate = true;
+                }, 4000);
+            });
+        </script>
+
+    </body>
+    </html>
